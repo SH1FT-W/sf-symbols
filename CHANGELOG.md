@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Docs: the README no longer calls the whole changelog German (entries since 26.11.2 are English); `docs/ha-annahmen.md` notes the tests pass against HA 2026.11.2.
+- Docs: the README no longer calls the whole changelog German (entries since 26.11.2 are English); `docs/ha-annahmen.md` notes the tests pass against HA 2026.12.0.
 
 ## 26.11.4 – 10.11.2026
 
