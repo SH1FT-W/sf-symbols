@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.3 – 20.12.2026
+
 - Symbol browser on phones: the line with the count and the hint wraps instead of running off the screen (cut off since 26.12.1, when the hint got longer).
 - Symbol browser with the keyboard: symbols, the `sf:`/`ios:` and variant buttons and the header buttons show a clear focus ring; before, a focused symbol only had the faint hover background.
 - Symbol browser with a screen reader: every symbol is announced with the full name a click copies, including icon set and variant (e.g. `ios:lamp-floor#multicolor`).
