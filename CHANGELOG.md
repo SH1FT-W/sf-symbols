@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Symbol browser on phones: the line with the count and the hint wraps instead of running off the screen (cut off since 26.12.1, when the hint got longer).
+- Symbol browser with the keyboard: symbols, the `sf:`/`ios:` and variant buttons and the header buttons show a clear focus ring; before, a focused symbol only had the faint hover background.
+- Symbol browser with a screen reader: every symbol is announced with the full name a click copies, including icon set and variant (e.g. `ios:lamp-floor#multicolor`).
+- Docs: README and project page explain why the browser shows 8,091 and not 9,524 symbols (the rest are language versions such as `sf:character.ja`, usable by name). New screenshots of the symbol browser with the current hint. `docs/ha-annahmen.md`: the search link checked live with Home Assistant 2026.12.0.
+
 ## 26.12.2 – 20.12.2026
 
 - Symbol browser: the search term is part of the address (`/sf-symbols?q=lamp`), so a search can be bookmarked or shared as a link. Typing updates the address after a short pause without adding history entries; opening a link with `?q=` starts with that search.

@@ -411,6 +411,10 @@ header .title { font-size: 20px; font-weight: 400; margin-left: 12px; flex: 1; w
   font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .cell:hover, .cell:focus-visible { background: var(--secondary-background-color, rgba(127, 127, 127, 0.12)); outline: none; }
+/* keyboard focus: a visible ring, not only the hover background */
+.cell:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
+/* in the button's own text colour, so it also shows on the selected (primary coloured) segment */
+.seg button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; border-radius: 16px; }
 .cell:active { background: rgba(127, 127, 127, 0.22); }
 .cell.done { box-shadow: inset 0 0 0 2px var(--primary-color, #03a9f4); }
 .cell ha-icon { --mdc-icon-size: 32px; width: 32px; height: 32px; flex: none; color: var(--primary-text-color, #212121); }
@@ -435,7 +439,8 @@ header .title { font-size: 20px; font-weight: 400; margin-left: 12px; flex: 1; w
   .controls { padding: 10px 12px 8px; }
   .inner { padding: 0 8px 24px; }
   .seg button { padding: 0 11px; font-size: 13px; }
-  .count { width: 100%; margin-left: 0; }
+  /* own line on phones, wrapped: the hint is longer than a phone is wide */
+  .count { width: 100%; margin-left: 0; white-space: normal; }
 }
 `;
 
@@ -746,6 +751,8 @@ export class SFSymbolsPanel extends ConstructorBase {
         const icon = iconName(prefix, entry.name, style);
         cell.dataset.icon = icon;
         cell.title = icon;
+        // screen readers announce the full name that a click copies (prefix and variant included)
+        cell.setAttribute("aria-label", icon);
         cell.firstChild.icon = icon;
         // allow line breaks after each "." / "-" of long names
         cell.lastChild.textContent = displayName(prefix, entry.name).replace(/([.-])/g, "$1​");

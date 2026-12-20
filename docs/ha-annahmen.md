@@ -6,7 +6,7 @@
 
 Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Code mitpflegen.
 
-**Getestet mit:** HA 2026.12.0 (Tests, 03.12.2026), live 2026.10.1 · **Mindestversion:** siehe `hacs.json` / `manifest.json`
+**Getestet mit:** HA 2026.12.0 (Tests, 03.12.2026; Symbol-Browser live 20.12.2026), live 2026.10.1 · **Mindestversion:** siehe `hacs.json` / `manifest.json`
 
 ## Annahmen
 
@@ -25,7 +25,7 @@ Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Cod
 | Das Panel-Element bekommt die Properties `hass` (Sprache aus `hass.locale.language`) und `narrow`; der Panel-Container (`ha-panel-custom`) hat keine feste Höhe, polstert aber bei `handle_safe_area=False` oben/unten mit `--safe-area-inset-top/bottom` (Panel nimmt `100dvh` minus diese Insets, Raster scrollt innen) | `frontend/sf-symbols-panel.js` `SFSymbolsPanel` | `tests/js/sf-symbols-panel.test.mjs` (`visibleWindow`, auch falls die Seite scrollt); live 2026.10.1 |
 | Event `hass-toggle-menu` (bubbles, composed) öffnet auf dem Handy die Seitenleiste, wie HAs `ha-menu-button`; Knopf nur bei `narrow` oder `hass.dockedSidebar === "always_hidden"`, nie bei `hass.kioskMode` oder `hass.auth.external.config.hasSidebar` | `frontend/sf-symbols-panel.js` Menü-Knopf | nur live (2026.10.1, iPhone-Breite) |
 | `<ha-icon>` ist im Panel verfügbar und zeichnet `sf:`/`ios:` über `window.customIcons` (mit dem `ha-svg-icon`-Hook für Varianten); Farben über HAs Theme-Variablen (`--primary-background-color`, `--app-header-background-color`, `--primary-color` …) | `frontend/sf-symbols-panel.js` | nur live (hell/dunkel, 2026.10.1) |
-| HA lässt beim Öffnen eines Panels den Suchteil der Adresse stehen (`/sf-symbols?q=lamp`), und ein `history.replaceState` des Panels (mit HAs `history.state`, gleicher Pfad) löst keine Navigation aus und legt keinen Verlaufseintrag an; Sprache für die Panel-Texte aus `hass.locale.language` (`zh-Hans` → vereinfachtes Chinesisch, `zh-Hant` → Englisch) | `frontend/sf-symbols-panel.js` `_takeUrlQuery`, `_syncUrl`, `textFor` | `tests/js/sf-symbols-panel.test.mjs` (Adress-Tests mit Attrappen für `location`/`history`, Sprachtests); live noch nicht geprüft (Stand 26.12.2) |
+| HA lässt beim Öffnen eines Panels den Suchteil der Adresse stehen (`/sf-symbols?q=lamp`), und ein `history.replaceState` des Panels (mit HAs `history.state`, gleicher Pfad) löst keine Navigation aus und legt keinen Verlaufseintrag an; Sprache für die Panel-Texte aus `hass.locale.language` (`zh-Hans` → vereinfachtes Chinesisch, `zh-Hant` → Englisch) | `frontend/sf-symbols-panel.js` `_takeUrlQuery`, `_syncUrl`, `textFor` | `tests/js/sf-symbols-panel.test.mjs` (Adress-Tests mit Attrappen für `location`/`history`, Sprachtests); live 2026.12.0 (20.12.2026: Link mit `?q=` öffnen, Tippen ändert die Adresse ohne Verlaufseintrag, Zurück-Knopf stellt die Suche wieder her) |
 
 ## Fremde Integrationen
 

@@ -373,3 +373,47 @@ test("coming back without a search term in the address restores it from the open
     assert.equal(loc.href, "https://ha.local/sf-symbols?q=lamp");
   });
 });
+
+test("screen readers hear the full name a click copies, with icon set and variant", () => {
+  const panel = new SFSymbolsPanel();
+  panel._shown = searchEntries(entries, "lamp floor").slice(0, 2);
+  panel._prefs = { prefix: "ios", style: "m" };
+  panel._metrics = gridMetrics(400, panel._shown.length);
+  panel._sizer = { getBoundingClientRect: () => ({ top: 0 }), appendChild() {} };
+  panel._scroller = { getBoundingClientRect: () => ({ top: 0, bottom: 500 }), clientHeight: 500 };
+  const fakeCell = () => {
+    const attrs = {};
+    return {
+      attrs,
+      dataset: {},
+      style: {},
+      classList: fakeClassList(),
+      firstChild: {},
+      lastChild: {},
+      setAttribute: (k, v) => {
+        attrs[k] = v;
+      },
+    };
+  };
+  panel._pool = [fakeCell(), fakeCell()];
+  panel._render(true);
+  assert.deepEqual(
+    [...panel._cells.values()].map((c) => c.attrs["aria-label"]),
+    ["ios:lamp-floor#multicolor", "ios:lamp-floor-fill#multicolor"]
+  );
+});
+
+test("keyboard focus shows a ring on symbols and buttons, not only the hover background", () => {
+  const source = readFileSync(join(HERE, "../../custom_components/sf_symbols/frontend/sf-symbols-panel.js"), "utf8");
+  for (const selector of [".cell:focus-visible", ".seg button:focus-visible", ".icon-btn:focus-visible"]) {
+    const rule = source.split("\n").find((line) => line.includes(selector) && line.includes("outline: 2px"));
+    assert.ok(rule, `${selector} has a visible outline`);
+  }
+});
+
+test("phones: the count and hint line wraps instead of running off the screen", () => {
+  const source = readFileSync(join(HERE, "../../custom_components/sf_symbols/frontend/sf-symbols-panel.js"), "utf8");
+  const narrow = source.slice(source.indexOf("@media (max-width: 600px)"));
+  const rule = narrow.split("\n").find((line) => line.trim().startsWith(".count"));
+  assert.match(rule, /white-space: normal/);
+});

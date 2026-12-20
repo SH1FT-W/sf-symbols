@@ -71,6 +71,7 @@ icon: sf:cloud.sun.fill#multicolor
 
 - Setup, options, the repair notice and the symbol browser speak English, German, French, Dutch, Spanish, Italian and simplified Chinese, following your Home Assistant language. Search terms are Apple's English keywords plus German terms.
 - The picker lists every symbol twice (`ios:` and `sf:`), because Home Assistant shows every icon set.
+- The picker and the symbol browser list 8,091 symbols. The other 1,433 are language versions of the same symbols (Arabic or Hindi digits, Japanese letters and so on, e.g. `sf:character.ja`); they work when typed by name but are left out of the lists so each symbol shows up once.
 - Hierarchical and multicolor colours come from a small hook into Home Assistant's `ha-svg-icon`. If a frontend update breaks it, the icons fall back to Home Assistant's own two-tone rendering.
 - Variable values (e.g. `wifi` at 50 %), animations and gradients are not supported. The image inside `apple.writing.tools` is left out.
 - The symbol data is only served with a Home Assistant login. On the login page or with an expired session icons stay empty until you are logged in.
