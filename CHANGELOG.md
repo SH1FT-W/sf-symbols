@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Symbol browser: the search term is part of the address (`/sf-symbols?q=lamp`), so a search can be bookmarked or shared as a link. Typing updates the address after a short pause without adding history entries; opening a link with `?q=` starts with that search.
+- New languages for setup, options, repair notice and symbol browser: French, Dutch, Spanish, Italian and simplified Chinese (traditional Chinese keeps English in the browser).
+- Repair notice in English and German says "Marketplace" instead of "HACS".
+- Docs: README and project page list the languages and the search link.
+
 ## 26.12.1 – 20.12.2026
 
 - Symbol browser: when copying is blocked (plain http without clipboard access), the message with the name now stays for 10 seconds and its text can be selected and copied by hand; before it vanished after under 2 seconds.

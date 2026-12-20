@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SF Symbols",
+        "description": "Añade los SF Symbols de Apple como conjuntos de iconos `sf:` (nombres de Apple, p. ej. `sf:lamp.floor`) e `ios:` (compatible con Cupertino Icons, p. ej. `ios:lamp-floor`). No hay nada que configurar. Después recarga el navegador (dos veces si hace falta, por la caché)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Ya está configurado. Solo es posible una configuración."
+    },
+    "create_entry": {
+      "default": "SF Symbols está configurado. Recarga el navegador para que se carguen los conjuntos de iconos `sf:` e `ios:`. Si los iconos siguen vacíos, recarga una segunda vez (puede que el navegador aún tenga la página antigua en caché)."
+    }
+  },
+  "exceptions": {
+    "data_missing": {
+      "message": "Faltan los datos de los símbolos o están dañados ({error}). Vuelve a instalar la integración."
+    }
+  },
+  "issues": {
+    "cupertino_installed": {
+      "title": "Cupertino Icons sigue instalado",
+      "description": "Cupertino Icons y SF Symbols ofrecen ambos el conjunto de iconos `ios:`. SF Symbols se encarga de `ios:` y reconoce todos los nombres de Cupertino, así que Cupertino Icons ya no hace falta.\n\nElimina la integración Cupertino Icons (y, si la instalaste desde el Marketplace, el repositorio) y reinicia Home Assistant. Después este aviso desaparecerá."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SF Symbols",
+        "description": "El explorador de símbolos de la barra lateral muestra todos los símbolos con búsqueda; un clic copia el nombre del icono (p. ej. `sf:house.fill`). Solo lo ven los administradores.",
+        "data": {
+          "show_panel": "Mostrar el explorador de símbolos en la barra lateral"
+        },
+        "data_description": {
+          "show_panel": "Desactívalo para quitar SF Symbols de la barra lateral. Los iconos siguen funcionando."
+        }
+      }
+    }
+  }
+}

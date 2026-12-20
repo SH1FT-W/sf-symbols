@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SF Symbols",
+        "description": "Voegt de SF Symbols van Apple toe als pictogramsets `sf:` (Apple-namen, bijv. `sf:lamp.floor`) en `ios:` (compatibel met Cupertino Icons, bijv. `ios:lamp-floor`). Er valt niets in te stellen. Laad daarna de browser opnieuw (zo nodig twee keer, vanwege de cache)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Al ingesteld. Er is maar één configuratie mogelijk."
+    },
+    "create_entry": {
+      "default": "SF Symbols is ingesteld. Laad de browser opnieuw zodat de pictogramsets `sf:` en `ios:` geladen worden. Blijven pictogrammen leeg, laad dan nog een keer opnieuw (de browser kan de oude pagina nog in de cache hebben)."
+    }
+  },
+  "exceptions": {
+    "data_missing": {
+      "message": "De symboolgegevens ontbreken of zijn beschadigd ({error}). Installeer de integratie opnieuw."
+    }
+  },
+  "issues": {
+    "cupertino_installed": {
+      "title": "Cupertino Icons is nog geïnstalleerd",
+      "description": "Cupertino Icons en SF Symbols leveren allebei de pictogramset `ios:`. SF Symbols neemt `ios:` over en kent alle Cupertino-namen, dus Cupertino Icons is niet meer nodig.\n\nVerwijder de integratie Cupertino Icons (en, als je die via de Marketplace hebt geïnstalleerd, de repository) en start Home Assistant opnieuw. Daarna verdwijnt deze melding."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SF Symbols",
+        "description": "De symboolbrowser in de zijbalk toont alle symbolen met een zoekfunctie; een klik kopieert de pictogramnaam (bijv. `sf:house.fill`). Alleen beheerders zien hem.",
+        "data": {
+          "show_panel": "Symboolbrowser in de zijbalk tonen"
+        },
+        "data_description": {
+          "show_panel": "Zet dit uit om SF Symbols uit de zijbalk te halen. De pictogrammen blijven werken."
+        }
+      }
+    }
+  }
+}

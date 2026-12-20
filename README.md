@@ -57,7 +57,7 @@ The symbol data is generated on a Mac from Apple's SF Symbols app and belongs to
 |:--|:--|
 | Any icon field | `sf:` or `ios:` names, chosen in the icon picker. Multi-word searches work in natural order ("floor lamp" finds `lamp.floor`), German words too ("Stehlampe", "Rollladen", "Heizung", "Steckdose"). |
 | `#hierarchical` (`#h`), `#multicolor` (`#m`) | Appended to a name, e.g. `sf:cloud.sun.fill#multicolor`. 6,440 symbols have hierarchical layers, 2,749 multicolor; the rest stay monochrome. Cupertino's `#color`, `#invert` and `#fullcolor` draw monochrome, as before. |
-| Sidebar: **SF Symbols** | The symbol browser, for administrators. Follows the light and dark theme and works on phones. Turn it off under **Configure** with *Show symbol browser in the sidebar*; icons keep working. |
+| Sidebar: **SF Symbols** | The symbol browser, for administrators. Follows the light and dark theme and works on phones. The search is part of the address (`/sf-symbols?q=lamp`), so a search can be bookmarked or shared as a link. Turn it off under **Configure** with *Show symbol browser in the sidebar*; icons keep working. |
 | CSS variable `--sf-symbols-white` | White parts of multicolor symbols use the text colour so they stay visible in light themes. Set `#ffffff` for Apple's white. |
 
 ```yaml
@@ -69,6 +69,7 @@ icon: sf:cloud.sun.fill#multicolor
 <a id="good-to-know"></a>
 ## Good to know
 
+- Setup, options, the repair notice and the symbol browser speak English, German, French, Dutch, Spanish, Italian and simplified Chinese, following your Home Assistant language. Search terms are Apple's English keywords plus German terms.
 - The picker lists every symbol twice (`ios:` and `sf:`), because Home Assistant shows every icon set.
 - Hierarchical and multicolor colours come from a small hook into Home Assistant's `ha-svg-icon`. If a frontend update breaks it, the icons fall back to Home Assistant's own two-tone rendering.
 - Variable values (e.g. `wifi` at 50 %), animations and gradients are not supported. The image inside `apple.writing.tools` is left out.

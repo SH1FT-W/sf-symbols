@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SF Symbols",
+        "description": "Ajoute les SF Symbols d’Apple comme jeux d’icônes `sf:` (noms Apple, p. ex. `sf:lamp.floor`) et `ios:` (compatible avec Cupertino Icons, p. ex. `ios:lamp-floor`). Il n’y a rien à configurer. Rechargez ensuite le navigateur (deux fois si nécessaire, à cause du cache)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Déjà configuré. Une seule configuration est possible."
+    },
+    "create_entry": {
+      "default": "SF Symbols est configuré. Rechargez le navigateur pour charger les jeux d’icônes `sf:` et `ios:`. Si les icônes restent vides, rechargez une seconde fois (le navigateur a peut-être encore l’ancienne page en cache)."
+    }
+  },
+  "exceptions": {
+    "data_missing": {
+      "message": "Les données des symboles sont manquantes ou endommagées ({error}). Réinstallez l’intégration."
+    }
+  },
+  "issues": {
+    "cupertino_installed": {
+      "title": "Cupertino Icons est encore installé",
+      "description": "Cupertino Icons et SF Symbols fournissent tous deux le jeu d’icônes `ios:`. SF Symbols prend en charge `ios:` et reconnaît tous les noms de Cupertino : Cupertino Icons n’est donc plus nécessaire.\n\nSupprimez l’intégration Cupertino Icons (et, si elle a été installée via le Marketplace, le dépôt), puis redémarrez Home Assistant. Ce message disparaîtra ensuite."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SF Symbols",
+        "description": "Le navigateur de symboles dans la barre latérale affiche tous les symboles avec une recherche ; un clic copie le nom de l’icône (p. ex. `sf:house.fill`). Seuls les administrateurs le voient.",
+        "data": {
+          "show_panel": "Afficher le navigateur de symboles dans la barre latérale"
+        },
+        "data_description": {
+          "show_panel": "Désactivez cette option pour retirer l’entrée SF Symbols de la barre latérale. Les icônes continuent de fonctionner."
+        }
+      }
+    }
+  }
+}

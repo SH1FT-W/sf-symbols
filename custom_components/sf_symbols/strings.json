@@ -21,7 +21,7 @@
   "issues": {
     "cupertino_installed": {
       "title": "Cupertino Icons is still installed",
-      "description": "Cupertino Icons and SF Symbols both provide the icon set `ios:`. SF Symbols takes over `ios:` and resolves every Cupertino name, so Cupertino Icons is no longer needed.\n\nRemove the Cupertino Icons integration (and, if installed through HACS, the repository) and restart Home Assistant. This message disappears afterwards."
+      "description": "Cupertino Icons and SF Symbols both provide the icon set `ios:`. SF Symbols takes over `ios:` and resolves every Cupertino name, so Cupertino Icons is no longer needed.\n\nRemove the Cupertino Icons integration (and, if installed through the Marketplace, the repository) and restart Home Assistant. This message disappears afterwards."
     }
   },
   "options": {

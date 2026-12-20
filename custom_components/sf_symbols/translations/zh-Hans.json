@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SF Symbols",
+        "description": "将 Apple 的 SF Symbols 添加为图标集 `sf:`（Apple 名称，例如 `sf:lamp.floor`）和 `ios:`（兼容 Cupertino Icons，例如 `ios:lamp-floor`）。无需任何设置。完成后请重新加载浏览器（由于浏览器缓存，必要时需加载两次）。"
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "已配置。只能配置一次。"
+    },
+    "create_entry": {
+      "default": "SF Symbols 已设置完成。请重新加载浏览器以载入图标集 `sf:` 和 `ios:`。如果图标仍为空白，请再重新加载一次（浏览器可能仍缓存着旧页面）。"
+    }
+  },
+  "exceptions": {
+    "data_missing": {
+      "message": "符号数据缺失或已损坏（{error}）。请重新安装此集成。"
+    }
+  },
+  "issues": {
+    "cupertino_installed": {
+      "title": "Cupertino Icons 仍已安装",
+      "description": "Cupertino Icons 和 SF Symbols 都提供图标集 `ios:`。SF Symbols 会接管 `ios:` 并识别所有 Cupertino 名称，因此不再需要 Cupertino Icons。\n\n请删除 Cupertino Icons 集成（如果是通过 Marketplace 安装的，也请删除其存储库），然后重新启动 Home Assistant。之后此提示将消失。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SF Symbols",
+        "description": "侧边栏中的符号浏览器列出所有符号并支持搜索；点击即可复制图标名称（例如 `sf:house.fill`）。仅管理员可见。",
+        "data": {
+          "show_panel": "在侧边栏中显示符号浏览器"
+        },
+        "data_description": {
+          "show_panel": "关闭后，SF Symbols 将从侧边栏中移除。图标仍可正常使用。"
+        }
+      }
+    }
+  }
+}

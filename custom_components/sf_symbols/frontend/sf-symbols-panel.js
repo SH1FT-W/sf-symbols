@@ -4,7 +4,8 @@
 // "sf:" and "ios:" names and the variants (monochrome / hierarchical / multicolor). A click copies the
 // icon name, e.g. "sf:house.fill" or "sf:cloud.sun.fill#multicolor". Only the visible rows are rendered
 // (thousands of symbols). The icons are drawn by Home Assistant's own <ha-icon>, so they look exactly
-// like on a dashboard; colours come from the active theme's CSS variables.
+// like on a dashboard; colours come from the active theme's CSS variables. The search term lives in
+// the address (/sf-symbols?q=lamp), so a search can be shared as a link.
 //
 // The data comes from the loader module (same version directory, same symbol files, nothing else).
 import "./sf-symbols.js";
@@ -52,7 +53,95 @@ const TEXT = {
     prefix: "Symbolsatz",
     style: "Variante",
   },
+  fr: {
+    search: "Rechercher des symboles",
+    mono: "Monochrome",
+    h: "Hiérarchique",
+    m: "Multicolore",
+    count: (n, total) => (n === total ? `${fmt(total)} symboles` : `${fmt(n)} sur ${fmt(total)}`),
+    copied: (name) => `${name} copié`,
+    copyFailed: (name) => `Copie impossible : ${name}`,
+    loading: "Chargement des symboles …",
+    failed: "Données des symboles inaccessibles. Rechargez la page.",
+    empty: "Aucun symbole trouvé",
+    hint: "Cliquez sur un symbole pour copier son nom, Entrée copie le premier",
+    menu: "Menu",
+    clear: "Effacer la recherche",
+    prefix: "Jeu d’icônes",
+    style: "Variante",
+  },
+  nl: {
+    search: "Symbolen zoeken",
+    mono: "Eenkleurig",
+    h: "Hiërarchisch",
+    m: "Meerkleurig",
+    count: (n, total) => (n === total ? `${fmt(total)} symbolen` : `${fmt(n)} van ${fmt(total)}`),
+    copied: (name) => `${name} gekopieerd`,
+    copyFailed: (name) => `Kopiëren niet mogelijk: ${name}`,
+    loading: "Symbolen laden …",
+    failed: "Symboolgegevens niet bereikbaar. Laad de pagina opnieuw.",
+    empty: "Geen symbool gevonden",
+    hint: "Klik op een symbool om de naam te kopiëren, Enter kopieert het eerste",
+    menu: "Menu",
+    clear: "Zoekopdracht wissen",
+    prefix: "Pictogramset",
+    style: "Variant",
+  },
+  es: {
+    search: "Buscar símbolos",
+    mono: "Monocromo",
+    h: "Jerárquico",
+    m: "Multicolor",
+    count: (n, total) => (n === total ? `${fmt(total)} símbolos` : `${fmt(n)} de ${fmt(total)}`),
+    copied: (name) => `${name} copiado`,
+    copyFailed: (name) => `No se puede copiar: ${name}`,
+    loading: "Cargando símbolos …",
+    failed: "No se puede acceder a los datos de los símbolos. Recarga la página.",
+    empty: "No se encontró ningún símbolo",
+    hint: "Haz clic en un símbolo para copiar su nombre, Intro copia el primero",
+    menu: "Menú",
+    clear: "Borrar búsqueda",
+    prefix: "Conjunto de iconos",
+    style: "Variante",
+  },
+  it: {
+    search: "Cerca simboli",
+    mono: "Monocromatico",
+    h: "Gerarchico",
+    m: "Multicolore",
+    count: (n, total) => (n === total ? `${fmt(total)} simboli` : `${fmt(n)} di ${fmt(total)}`),
+    copied: (name) => `${name} copiato`,
+    copyFailed: (name) => `Impossibile copiare: ${name}`,
+    loading: "Caricamento dei simboli …",
+    failed: "Dati dei simboli non raggiungibili. Ricarica la pagina.",
+    empty: "Nessun simbolo trovato",
+    hint: "Fai clic su un simbolo per copiarne il nome, Invio copia il primo",
+    menu: "Menu",
+    clear: "Cancella ricerca",
+    prefix: "Set di icone",
+    style: "Variante",
+  },
+  zh: {
+    search: "搜索符号",
+    mono: "单色",
+    h: "分层",
+    m: "多色",
+    count: (n, total) => (n === total ? `${fmt(total)} 个符号` : `${fmt(n)} / ${fmt(total)}`),
+    copied: (name) => `已复制 ${name}`,
+    copyFailed: (name) => `无法复制：${name}`,
+    loading: "正在加载符号…",
+    failed: "无法获取符号数据，请重新加载页面。",
+    empty: "未找到符号",
+    hint: "点击符号即可复制名称，按 Enter 复制第一个",
+    menu: "菜单",
+    clear: "清除搜索",
+    prefix: "图标集",
+    style: "变体",
+  },
 };
+
+// Traditional Chinese (zh-Hant, Taiwan, Hong Kong, Macau) gets English rather than simplified characters
+const TRADITIONAL_CHINESE = /^zh[-_](hant|tw|hk|mo)\b/i;
 
 let numberFormat = null;
 function fmt(n) {
@@ -65,7 +154,41 @@ function fmt(n) {
 }
 
 export function textFor(language) {
-  return TEXT[String(language || "").slice(0, 2)] || TEXT.en;
+  const lang = String(language || "");
+  if (TRADITIONAL_CHINESE.test(lang)) return TEXT.en;
+  return TEXT[lang.slice(0, 2).toLowerCase()] || TEXT.en;
+}
+
+// Search term in the page address (/sf-symbols?q=lamp), so a search can be shared as a link.
+export const QUERY_PARAM = "q";
+// typing replaces the address at most this often (browsers throttle history.replaceState)
+export const URL_DEBOUNCE_MS = 400;
+
+/** Search term from a page address, "" when there is none. */
+export function queryFromUrl(href) {
+  try {
+    return new URL(href, "http://x").searchParams.get(QUERY_PARAM)?.trim() || "";
+  } catch (e) {
+    return "";
+  }
+}
+
+/**
+ * Same address with the search term set (removed when empty), as path + search + hash for
+ * history.replaceState; null when nothing changes. Other parameters and the hash stay.
+ */
+export function urlWithQuery(href, query) {
+  let url;
+  try {
+    url = new URL(href);
+  } catch (e) {
+    return null;
+  }
+  const q = String(query || "").trim();
+  if ((url.searchParams.get(QUERY_PARAM) || "") === q) return null;
+  if (q) url.searchParams.set(QUERY_PARAM, q);
+  else url.searchParams.delete(QUERY_PARAM);
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /** Name as written in the icon set: "ios:" uses "-" where Apple uses ".". */
@@ -366,10 +489,47 @@ export class SFSymbolsPanel extends ConstructorBase {
     globalThis.addEventListener?.("scroll", this._onWindowScroll, { passive: true });
     // keep every data chunk while the browser is open (see widenCache), normal limit again afterwards
     this._restoreCache ??= globalThis.sfSymbols?.api?.widenCache?.();
+    this._takeUrlQuery();
     if (!this._entries) this._load();
   }
 
+  /**
+   * On opening: a search term in the address wins (shared link, back button); without one the
+   * current search goes into the address, so the address always matches what is shown.
+   */
+  _takeUrlQuery() {
+    const loc = globalThis.location;
+    this._path = loc?.pathname;
+    if (!loc) return;
+    const query = queryFromUrl(loc.href);
+    if (query) {
+      this._input.value = query;
+      const clear = this.shadowRoot?.querySelector(".clear");
+      if (clear) clear.hidden = false;
+      clearTimeout(this._debounce);
+      this._setQuery(query);
+    } else if (this._query) {
+      this._syncUrl();
+    }
+  }
+
+  _scheduleUrl() {
+    clearTimeout(this._urlTimer);
+    this._urlTimer = setTimeout(() => this._syncUrl(), URL_DEBOUNCE_MS);
+  }
+
+  /** Put the search term into the address without a new history entry (only while the panel is open). */
+  _syncUrl() {
+    clearTimeout(this._urlTimer);
+    const loc = globalThis.location;
+    if (!loc || loc.pathname !== this._path) return;
+    const next = urlWithQuery(loc.href, this._query);
+    if (next) globalThis.history?.replaceState(globalThis.history.state, "", next);
+  }
+
   disconnectedCallback() {
+    // the address belongs to the next page now
+    clearTimeout(this._urlTimer);
     this._restoreCache?.();
     this._restoreCache = undefined;
     this._resize?.disconnect();
@@ -514,6 +674,7 @@ export class SFSymbolsPanel extends ConstructorBase {
     if (query === this._query) return;
     this._query = query;
     this._filter(true);
+    this._scheduleUrl();
   }
 
   _filter(toTop) {

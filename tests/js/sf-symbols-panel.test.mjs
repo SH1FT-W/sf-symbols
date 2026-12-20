@@ -14,9 +14,13 @@ import {
   gridMetrics,
   iconName,
   normalizeQuery,
+  QUERY_PARAM,
+  queryFromUrl,
   SFSymbolsPanel,
   searchEntries,
   textFor,
+  URL_DEBOUNCE_MS,
+  urlWithQuery,
   visibleRange,
   visibleWindow,
 } from "../../custom_components/sf_symbols/frontend/sf-symbols-panel.js";
@@ -139,7 +143,7 @@ test("copy: clipboard API, textarea fallback over plain http, failure reported",
 test("panel texts: German for German users, English otherwise", () => {
   assert.equal(textFor("de").search, "Symbole suchen");
   assert.equal(textFor("de-CH").mono, "Einfarbig");
-  assert.equal(textFor("fr").search, "Search symbols");
+  assert.equal(textFor("ja").search, "Search symbols");
   assert.equal(textFor(undefined).copied("sf:a"), "Copied sf:a");
   assert.match(textFor("en").count(5, 8091), /^5 of 8.?091$/);
 });
@@ -223,4 +227,149 @@ test("Enter in the search copies the first hit in the current icon set and varia
   assert.equal(panel._firstIcon(), "ios:lamp-floor#multicolor");
   panel._shown = [];
   assert.equal(panel._firstIcon(), null);
+});
+
+test("panel texts: French, Dutch, Spanish, Italian and simplified Chinese, complete", () => {
+  const en = textFor("en");
+  assert.equal(textFor("fr").search, "Rechercher des symboles");
+  assert.equal(textFor("nl-BE").mono, "Eenkleurig");
+  assert.equal(textFor("es-419").clear, "Borrar búsqueda");
+  assert.equal(textFor("it").m, "Multicolore");
+  assert.equal(textFor("zh-Hans").search, "搜索符号");
+  assert.equal(textFor("zh-CN").search, "搜索符号");
+  // traditional Chinese readers get English, not simplified characters
+  assert.equal(textFor("zh-Hant"), en);
+  assert.equal(textFor("zh-TW"), en);
+  for (const lang of ["de", "fr", "nl", "es", "it", "zh"]) {
+    const t = textFor(lang);
+    assert.notEqual(t, en, lang);
+    assert.deepEqual(Object.keys(t).sort(), Object.keys(en).sort(), lang);
+    for (const [key, value] of Object.entries(t)) {
+      assert.equal(typeof value, typeof en[key], `${lang}.${key}`);
+      if (typeof value === "function") {
+        assert.match(value(5, 8091), /5|8.?091/, `${lang}.${key}`);
+        assert.ok(!value(5, 8091).includes("undefined"), `${lang}.${key}`);
+      } else {
+        assert.ok(value.length > 0, `${lang}.${key}`);
+      }
+    }
+    assert.ok(t.copied("sf:house").includes("sf:house"), lang);
+    assert.ok(t.copyFailed("sf:house").includes("sf:house"), lang);
+  }
+});
+
+test("search term in the address: read, set, removed, other parts kept", () => {
+  assert.equal(QUERY_PARAM, "q");
+  assert.equal(queryFromUrl("https://ha.local/sf-symbols?q=lamp"), "lamp");
+  assert.equal(queryFromUrl("https://ha.local/sf-symbols?q=floor%20lamp"), "floor lamp");
+  assert.equal(queryFromUrl("https://ha.local/sf-symbols?q=Stehlampe&x=1"), "Stehlampe");
+  assert.equal(queryFromUrl("https://ha.local/sf-symbols"), "");
+  assert.equal(queryFromUrl("https://ha.local/sf-symbols?q=%20%20"), "");
+  assert.equal(urlWithQuery("https://ha.local/sf-symbols", "lamp"), "/sf-symbols?q=lamp");
+  assert.equal(urlWithQuery("https://ha.local/sf-symbols?q=lamp", "lamp"), null, "unchanged: no call");
+  assert.equal(urlWithQuery("https://ha.local/sf-symbols?q=lamp", " "), "/sf-symbols");
+  assert.equal(urlWithQuery("https://ha.local/sf-symbols?x=1#a", "sf:cloud.sun.fill#multicolor"), "/sf-symbols?x=1&q=sf%3Acloud.sun.fill%23multicolor#a");
+  assert.equal(queryFromUrl(`https://ha.local${urlWithQuery("https://ha.local/sf-symbols", "sf:cloud.sun.fill#multicolor")}`), "sf:cloud.sun.fill#multicolor");
+  assert.equal(urlWithQuery("not a url", "lamp"), null);
+});
+
+/** location and history stand-ins: replaceState only, a pushState would fail the test. */
+function fakeAddress(href) {
+  const calls = [];
+  const loc = new URL(href);
+  const history = {
+    state: { root: true },
+    replaceState(state, _title, url) {
+      calls.push({ state, url });
+      const next = new URL(url, loc.href);
+      loc.href = next.href;
+    },
+    pushState() {
+      throw new Error("pushState floods the history");
+    },
+  };
+  return { loc, history, calls };
+}
+
+function withAddress(href, fn) {
+  const saved = { location: Object.getOwnPropertyDescriptor(globalThis, "location"), history: Object.getOwnPropertyDescriptor(globalThis, "history") };
+  const fake = fakeAddress(href);
+  Object.defineProperty(globalThis, "location", { value: fake.loc, configurable: true });
+  Object.defineProperty(globalThis, "history", { value: fake.history, configurable: true });
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    return fn(fake);
+  } finally {
+    mock.timers.reset();
+    for (const [key, desc] of Object.entries(saved)) {
+      if (desc) Object.defineProperty(globalThis, key, desc);
+      else delete globalThis[key];
+    }
+  }
+}
+
+test("typing updates the address once after a pause, without new history entries", () => {
+  withAddress("https://ha.local/sf-symbols", ({ loc, calls }) => {
+    const panel = new SFSymbolsPanel();
+    panel._input = { value: "" };
+    panel._takeUrlQuery();
+    for (const q of ["l", "la", "lam", "lamp"]) {
+      panel._setQuery(q);
+      mock.timers.tick(100);
+    }
+    assert.equal(calls.length, 0, "no update while typing");
+    mock.timers.tick(URL_DEBOUNCE_MS);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, "/sf-symbols?q=lamp");
+    assert.deepEqual(calls[0].state, { root: true }, "HA's history state kept");
+    assert.equal(loc.href, "https://ha.local/sf-symbols?q=lamp");
+    panel._setQuery("");
+    mock.timers.tick(URL_DEBOUNCE_MS);
+    assert.equal(loc.href, "https://ha.local/sf-symbols");
+  });
+});
+
+test("a shared link opens the browser with its search", () => {
+  withAddress("https://ha.local/sf-symbols?q=Stehlampe", ({ calls }) => {
+    const panel = new SFSymbolsPanel();
+    panel._entries = entries;
+    panel._prefs = { prefix: "sf", style: "" };
+    panel._message = {};
+    panel._updateCount = () => {};
+    panel._refreshCells = () => {};
+    panel._scroller = {};
+    panel._input = { value: "" };
+    panel._takeUrlQuery();
+    assert.equal(panel._input.value, "Stehlampe");
+    assert.equal(panel._query, "Stehlampe");
+    assert.equal(panel._firstIcon(), "sf:lamp.floor");
+    mock.timers.tick(URL_DEBOUNCE_MS);
+    assert.equal(calls.length, 0, "address already right");
+  });
+});
+
+test("address left alone once the browser is closed or another page is shown", () => {
+  withAddress("https://ha.local/sf-symbols", ({ loc, calls }) => {
+    const panel = new SFSymbolsPanel();
+    panel._input = { value: "" };
+    panel._takeUrlQuery();
+    panel._setQuery("lamp");
+    panel.disconnectedCallback();
+    mock.timers.tick(URL_DEBOUNCE_MS);
+    assert.equal(calls.length, 0, "timer cancelled on close");
+    panel._setQuery("house");
+    loc.href = "https://ha.local/lovelace/0";
+    mock.timers.tick(URL_DEBOUNCE_MS);
+    assert.equal(calls.length, 0, "never writes into another page's address");
+  });
+});
+
+test("coming back without a search term in the address restores it from the open search", () => {
+  withAddress("https://ha.local/sf-symbols", ({ loc }) => {
+    const panel = new SFSymbolsPanel();
+    panel._input = { value: "lamp" };
+    panel._query = "lamp";
+    panel._takeUrlQuery();
+    assert.equal(loc.href, "https://ha.local/sf-symbols?q=lamp");
+  });
 });
