@@ -30,7 +30,7 @@ The symbol data is generated on a Mac from Apple's SF Symbols app and belongs to
 | Variants `#hierarchical`, `#multicolor` | ✓ | ✓ |
 | Best for | new icons | dashboards that already use Cupertino |
 
-**New in 26.11:** a symbol browser in the sidebar. Search every symbol, switch between `sf:` and `ios:` and the variants, and click to copy the name. Every change is in the [changelog](CHANGELOG.md) (entries before 26.11.2 in German).
+**New in 26.11:** a symbol browser in the sidebar. Search every symbol, switch between `sf:` and `ios:` and the variants, and click to copy the name (or press Enter for the first hit). Every change is in the [changelog](CHANGELOG.md) (entries before 26.11.2 in German).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -79,7 +79,7 @@ icon: sf:cloud.sun.fill#multicolor
 
 - **Icons are empty.** Reload the browser, if needed twice because of the cache, and check that the integration is set up.
 - **Symbol browser missing.** It is only shown to administrators and can be turned off in the options. After an update, reload the browser.
-- **Copy does not work.** Browsers only allow the clipboard on HTTPS or through a fallback; if both are blocked, the message shows the name to type in.
+- **Copy does not work.** Browsers only allow the clipboard on HTTPS or through a fallback; if both are blocked, the message shows the name for 10 seconds so you can select and copy it by hand.
 - **Unknown name.** The browser console shows `SF Symbols: unknown icon …` once per name.
 - **Variants stay monochrome.** Remove Cupertino Icons.
 - **Diagnostics** (integration page, three dots, Download diagnostics) show the symbol set version, counts and the module URL.

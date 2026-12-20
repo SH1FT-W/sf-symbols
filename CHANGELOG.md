@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Symbol browser: when copying is blocked (plain http without clipboard access), the message with the name now stays for 10 seconds and its text can be selected and copied by hand; before it vanished after under 2 seconds.
+- Symbol browser: Enter in the search field copies the first hit, Escape clears the search. The search field has a label for screen readers.
+- German setup message: no longer says "reload twice" twice.
 - Docs: the README no longer calls the whole changelog German (entries since 26.11.2 are English); `docs/ha-annahmen.md` notes the tests pass against HA 2026.12.0.
 
 ## 26.11.4 – 10.11.2026

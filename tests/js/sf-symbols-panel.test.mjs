@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 
@@ -14,6 +14,7 @@ import {
   gridMetrics,
   iconName,
   normalizeQuery,
+  SFSymbolsPanel,
   searchEntries,
   textFor,
   visibleRange,
@@ -168,4 +169,58 @@ test("browser keeps every chunk while open: one fetch per chunk, not one per cel
   restore2(); // twice is harmless
   assert.equal(local.chunks.max, 48);
   assert.ok(local.chunks.size <= 48);
+});
+
+// Minimal stand-ins for the DOM parts _copy/_showToast touch (the panel's other methods need a browser).
+function fakeClassList() {
+  const set = new Set();
+  return { add: (c) => set.add(c), remove: (c) => set.delete(c), contains: (c) => set.has(c), toggle: (c, on) => (on ? set.add(c) : set.delete(c)) };
+}
+
+test("failed copy keeps the name on screen long enough to read and select it", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    const panel = new SFSymbolsPanel();
+    panel._toast = { textContent: "", classList: fakeClassList() };
+    const cell = { dataset: { icon: "sf:cloud.sun.fill#multicolor" }, classList: fakeClassList() };
+    // no clipboard and no DOM (as with a blocked clipboard on plain http): copying fails
+    await panel._copy(cell);
+    assert.match(panel._toast.textContent, /sf:cloud\.sun\.fill#multicolor/);
+    assert.ok(panel._toast.classList.contains("sticky"), "failure toast is selectable");
+    mock.timers.tick(5000);
+    assert.ok(panel._toast.classList.contains("show"), "still visible after 5 s");
+    mock.timers.tick(10000);
+    assert.ok(!panel._toast.classList.contains("show"));
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test("successful copy shows a short confirmation", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { value: { clipboard: { writeText: async () => {} } }, configurable: true });
+  try {
+    const panel = new SFSymbolsPanel();
+    panel._toast = { textContent: "", classList: fakeClassList() };
+    await panel._copy({ dataset: { icon: "sf:house" }, classList: fakeClassList() });
+    assert.equal(panel._toast.textContent, "Copied sf:house");
+    assert.ok(!panel._toast.classList.contains("sticky"));
+    mock.timers.tick(2000);
+    assert.ok(!panel._toast.classList.contains("show"));
+  } finally {
+    if (saved) Object.defineProperty(globalThis, "navigator", saved);
+    mock.timers.reset();
+  }
+});
+
+test("Enter in the search copies the first hit in the current icon set and variant", () => {
+  const panel = new SFSymbolsPanel();
+  panel._entries = entries;
+  panel._shown = searchEntries(entries, "lamp floor");
+  panel._prefs = { prefix: "ios", style: "m" };
+  panel._cells = new Map();
+  assert.equal(panel._firstIcon(), "ios:lamp-floor#multicolor");
+  panel._shown = [];
+  assert.equal(panel._firstIcon(), null);
 });

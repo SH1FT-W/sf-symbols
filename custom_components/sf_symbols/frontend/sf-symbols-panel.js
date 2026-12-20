@@ -13,6 +13,9 @@ export const STYLE_SUFFIX = { "": "", h: "#hierarchical", m: "#multicolor" };
 export const MIN_CELL = 88;
 export const ROW_HEIGHT = 96;
 export const OVERSCAN = 3;
+// toast: a short confirmation; when copying fails the name stays long enough to read or select it
+export const TOAST_MS = 1800;
+export const TOAST_FAILED_MS = 10000;
 
 const TEXT = {
   en: {
@@ -26,7 +29,7 @@ const TEXT = {
     loading: "Loading symbols …",
     failed: "Symbol data not reachable. Reload the page.",
     empty: "No symbol found",
-    hint: "Click a symbol to copy its name",
+    hint: "Click a symbol to copy its name, Enter copies the first",
     menu: "Menu",
     clear: "Clear search",
     prefix: "Icon set",
@@ -43,7 +46,7 @@ const TEXT = {
     loading: "Symbole werden geladen …",
     failed: "Symboldaten nicht erreichbar. Seite neu laden.",
     empty: "Kein Symbol gefunden",
-    hint: "Klick auf ein Symbol kopiert den Namen",
+    hint: "Klick auf ein Symbol kopiert den Namen, Enter den ersten",
     menu: "Menü",
     clear: "Suche leeren",
     prefix: "Symbolsatz",
@@ -303,6 +306,8 @@ header .title { font-size: 20px; font-weight: 400; margin-left: 12px; flex: 1; w
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* copy failed: the name can be selected (long press / double click) and copied by hand */
+.toast.sticky.show { pointer-events: auto; user-select: text; -webkit-user-select: text; cursor: text; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
   .controls { padding: 10px 12px 8px; }
   .inner { padding: 0 8px 24px; }
@@ -413,6 +418,20 @@ export class SFSymbolsPanel extends ConstructorBase {
       this.dispatchEvent(new Event("hass-toggle-menu", { bubbles: true, composed: true }));
     });
     const clear = root.querySelector(".clear");
+    this._input.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return;
+      if (ev.key === "Enter") {
+        // copy the first hit without reaching for the mouse
+        ev.preventDefault();
+        this._setQuery(this._input.value);
+        const icon = this._firstIcon();
+        if (icon) this._copyName(icon, this._cells.get(0));
+      } else if (ev.key === "Escape" && this._input.value) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        clear.click();
+      }
+    });
     this._input.addEventListener("input", () => {
       clear.hidden = !this._input.value;
       clearTimeout(this._debounce);
@@ -449,6 +468,7 @@ export class SFSymbolsPanel extends ConstructorBase {
     const t = this._text;
     const root = this.shadowRoot;
     this._input.placeholder = t.search;
+    this._input.setAttribute("aria-label", t.search);
     root.querySelector(".menu").setAttribute("aria-label", t.menu);
     root.querySelector(".clear").setAttribute("aria-label", t.clear);
     root.querySelector(".seg.prefix").setAttribute("aria-label", t.prefix);
@@ -594,22 +614,34 @@ export class SFSymbolsPanel extends ConstructorBase {
     return cell;
   }
 
-  async _copy(cell) {
-    const name = cell.dataset.icon;
-    // mark before the await: the cell may be reused for another symbol while copying
-    cell.classList.add("done");
-    clearTimeout(cell._doneTimer);
-    cell._doneTimer = setTimeout(() => cell.classList.remove("done"), 1200);
-    const ok = await copyText(name, globalThis.navigator, document);
-    if (!ok && cell.dataset.icon === name) cell.classList.remove("done");
-    this._showToast(ok ? this._text.copied(name) : this._text.copyFailed(name));
+  /** Icon name of the first search hit with the current icon set and variant, or null. */
+  _firstIcon() {
+    const first = this._shown[0];
+    return first ? iconName(this._prefs.prefix, first.name, this._prefs.style) : null;
   }
 
-  _showToast(message) {
+  _copy(cell) {
+    return this._copyName(cell.dataset.icon, cell);
+  }
+
+  async _copyName(name, cell) {
+    if (cell) {
+      // mark before the await: the cell may be reused for another symbol while copying
+      cell.classList.add("done");
+      clearTimeout(cell._doneTimer);
+      cell._doneTimer = setTimeout(() => cell.classList.remove("done"), 1200);
+    }
+    const ok = await copyText(name, globalThis.navigator, globalThis.document);
+    if (!ok && cell?.dataset.icon === name) cell.classList.remove("done");
+    this._showToast(ok ? this._text.copied(name) : this._text.copyFailed(name), !ok);
+  }
+
+  _showToast(message, sticky = false) {
     this._toast.textContent = message;
+    this._toast.classList.toggle("sticky", sticky);
     this._toast.classList.add("show");
     clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => this._toast.classList.remove("show"), 1800);
+    this._toastTimer = setTimeout(() => this._toast.classList.remove("show"), sticky ? TOAST_FAILED_MS : TOAST_MS);
   }
 }
 

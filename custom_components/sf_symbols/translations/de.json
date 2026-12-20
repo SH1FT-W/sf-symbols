@@ -10,7 +10,7 @@
       "single_instance_allowed": "Bereits eingerichtet. Nur eine einzige Konfiguration möglich."
     },
     "create_entry": {
-      "default": "SF Symbols ist eingerichtet. Bitte den Browser neu laden, damit die Symbolsätze `sf:` und `ios:` geladen werden – bleiben Symbole leer, ein zweites Mal neu laden (ggf. zweimal, wegen Zwischenspeicher)."
+      "default": "SF Symbols ist eingerichtet. Bitte den Browser neu laden, damit die Symbolsätze `sf:` und `ios:` geladen werden – bleiben Symbole leer, ein zweites Mal neu laden (der Browser hat die alte Seite evtl. noch zwischengespeichert)."
     }
   },
   "exceptions": {
