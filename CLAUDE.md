@@ -8,11 +8,9 @@
 - **Lizenz:** Code MIT (SH1FT-W), Symboldaten unter `custom_components/sf_symbols/data/` gehören Apple und stehen
   nicht unter MIT (Hinweis in NOTICE und README, LICENSE bleibt reines MIT, sonst erkennt GitHub/HACS die Lizenz nicht; so wie Cupertino Icons es handhabt). Apples Marken-Symbole
   (Apple-Logo, Produktmarken) nie aufnehmen; Logo ohne Apple-Logo/-Symbole (eigene Zeichnung). Für den Marketplace (hacs/default) eingereicht: Daniels Entscheidung 05.11.2026.
-- Lokal committen ok. **Push nur nach Rückfrage.** README englisch.
+- README englisch.
 - Nichts Persönliches ins Repo (keine Heim-IPs, Entitätslisten nur anonymisiert in `tests/data/`).
-- Prod-HA nur auf ausdrücklichen Wunsch; Updates laufen über den Marketplace (HACS),
-  nie selbst nach Prod kopieren, kein Neustart ohne Rückfrage.
-- Versionen über `tools/next-version` (globale Regeln): jede Änderung = neue Version in `manifest.json` + CHANGELOG.
+- Jede Änderung = neue Version in `manifest.json` + CHANGELOG.
 - Deutsche Suchbegriffe (`tools/keywords_de.json`, handgeschrieben, die App hat keine deutschen) und englische Alltagswörter,
   die Apple nicht hat (`tools/keywords_en.json`), greifen nur über
   Namensteile/-anfänge, nicht über Apples englische Keywords (zu ungenau). HAs Picker macht aus Leerzeichen „-“ →
