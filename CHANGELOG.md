@@ -6,6 +6,9 @@
 - Icons no longer stay blank when the page is faster than the SF Symbols module (slow connection, first visit after an update). Icons drawn too early are loaded again.
 - Faster after updates: the symbol data has its own address that only changes with a new symbol set. An update of the integration no longer makes every browser download it again (about 670 KB for a view with 60 icons).
 - Icons shown before come straight from memory, also on dashboards with more than about 50 different icons.
+- Symbol browser with the keyboard: arrow keys, Page Up/Down, Home and End move through the symbols, arrow down leads from the search into them and arrow up back again. Copying keeps the focus on the symbol; before, it was lost on plain http.
+- Symbol browser: when the symbol data is not reachable, it tries again every five seconds instead of asking for a page reload.
+- Symbol browser in French, Dutch, Spanish, Italian and Chinese: when nothing is found, the message says that the search understands English and German words.
 
 ## 26.12.3 – 20.12.2026
 

@@ -17,6 +17,8 @@ export const OVERSCAN = 3;
 // toast: a short confirmation; when copying fails the name stays long enough to read or select it
 export const TOAST_MS = 1800;
 export const TOAST_FAILED_MS = 10000;
+// symbol data not reachable (Home Assistant restarting): next try by itself
+export const LOAD_RETRY_MS = 5000;
 
 const TEXT = {
   en: {
@@ -28,7 +30,7 @@ const TEXT = {
     copied: (name) => `Copied ${name}`,
     copyFailed: (name) => `Copy not possible – ${name}`,
     loading: "Loading symbols …",
-    failed: "Symbol data not reachable. Reload the page.",
+    failed: "Symbol data not reachable. Trying again …",
     empty: "No symbol found",
     hint: "Click a symbol to copy its name, Enter copies the first",
     menu: "Menu",
@@ -45,7 +47,7 @@ const TEXT = {
     copied: (name) => `${name} kopiert`,
     copyFailed: (name) => `Kopieren nicht möglich – ${name}`,
     loading: "Symbole werden geladen …",
-    failed: "Symboldaten nicht erreichbar. Seite neu laden.",
+    failed: "Symboldaten nicht erreichbar. Neuer Versuch läuft …",
     empty: "Kein Symbol gefunden",
     hint: "Klick auf ein Symbol kopiert den Namen, Enter den ersten",
     menu: "Menü",
@@ -62,8 +64,8 @@ const TEXT = {
     copied: (name) => `${name} copié`,
     copyFailed: (name) => `Copie impossible : ${name}`,
     loading: "Chargement des symboles …",
-    failed: "Données des symboles inaccessibles. Rechargez la page.",
-    empty: "Aucun symbole trouvé",
+    failed: "Données des symboles inaccessibles. Nouvelle tentative …",
+    empty: "Aucun symbole trouvé. La recherche comprend l’anglais et l’allemand, p. ex. « lamp ».",
     hint: "Cliquez sur un symbole pour copier son nom, Entrée copie le premier",
     menu: "Menu",
     clear: "Effacer la recherche",
@@ -79,8 +81,8 @@ const TEXT = {
     copied: (name) => `${name} gekopieerd`,
     copyFailed: (name) => `Kopiëren niet mogelijk: ${name}`,
     loading: "Symbolen laden …",
-    failed: "Symboolgegevens niet bereikbaar. Laad de pagina opnieuw.",
-    empty: "Geen symbool gevonden",
+    failed: "Symboolgegevens niet bereikbaar. Nieuwe poging …",
+    empty: "Geen symbool gevonden. Zoeken werkt met Engelse en Duitse woorden, bijv. ‘lamp’.",
     hint: "Klik op een symbool om de naam te kopiëren, Enter kopieert het eerste",
     menu: "Menu",
     clear: "Zoekopdracht wissen",
@@ -96,8 +98,8 @@ const TEXT = {
     copied: (name) => `${name} copiado`,
     copyFailed: (name) => `No se puede copiar: ${name}`,
     loading: "Cargando símbolos …",
-    failed: "No se puede acceder a los datos de los símbolos. Recarga la página.",
-    empty: "No se encontró ningún símbolo",
+    failed: "No se puede acceder a los datos de los símbolos. Reintentando …",
+    empty: "No se encontró ningún símbolo. La búsqueda entiende inglés y alemán, p. ej. «lamp».",
     hint: "Haz clic en un símbolo para copiar su nombre, Intro copia el primero",
     menu: "Menú",
     clear: "Borrar búsqueda",
@@ -113,8 +115,8 @@ const TEXT = {
     copied: (name) => `${name} copiato`,
     copyFailed: (name) => `Impossibile copiare: ${name}`,
     loading: "Caricamento dei simboli …",
-    failed: "Dati dei simboli non raggiungibili. Ricarica la pagina.",
-    empty: "Nessun simbolo trovato",
+    failed: "Dati dei simboli non raggiungibili. Nuovo tentativo …",
+    empty: "Nessun simbolo trovato. La ricerca capisce inglese e tedesco, ad es. «lamp».",
     hint: "Fai clic su un simbolo per copiarne il nome, Invio copia il primo",
     menu: "Menu",
     clear: "Cancella ricerca",
@@ -130,8 +132,8 @@ const TEXT = {
     copied: (name) => `已复制 ${name}`,
     copyFailed: (name) => `无法复制：${name}`,
     loading: "正在加载符号…",
-    failed: "无法获取符号数据，请重新加载页面。",
-    empty: "未找到符号",
+    failed: "无法获取符号数据，正在重试…",
+    empty: "未找到符号。请使用英语或德语搜索，例如“lamp”。",
     hint: "点击符号即可复制名称，按 Enter 复制第一个",
     menu: "菜单",
     clear: "清除搜索",
@@ -279,6 +281,25 @@ export function visibleRange(scrollTop, viewport, cols, count, rowHeight = ROW_H
 }
 
 /**
+ * Cell the keyboard moves to from cell `index`, or null when the key does nothing here (then the browser
+ * keeps its own handling). Page keys move by the fully visible rows.
+ */
+export function moveFocus(key, index, cols, count, pageRows = 1) {
+  const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
+  const page = Math.max(1, pageRows) * cols;
+  let next;
+  if (key in step) next = index + step[key];
+  else if (key === "PageDown") next = Math.min(index + page, count - 1);
+  else if (key === "PageUp") next = Math.max(index - page, 0);
+  else if (key === "Home") next = 0;
+  else if (key === "End") next = count - 1;
+  else return null;
+  // from the last full row down into a shorter last row
+  if (key === "ArrowDown" && next >= count && Math.floor(index / cols) < Math.floor((count - 1) / cols)) next = count - 1;
+  return next >= 0 && next < count ? next : null;
+}
+
+/**
  * Copies text. navigator.clipboard needs a secure context (https/localhost); Home Assistant is often
  * reached over plain http in the LAN, so fall back to a hidden textarea + execCommand("copy").
  */
@@ -292,6 +313,9 @@ export async function copyText(text, nav = globalThis.navigator, doc = globalThi
     /* fall through to the textarea */
   }
   let area = null;
+  // the textarea takes the focus: give it back, or keyboard users lose their place
+  let focused = doc?.activeElement;
+  while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
   try {
     area = doc.createElement("textarea");
     area.value = text;
@@ -307,6 +331,7 @@ export async function copyText(text, nav = globalThis.navigator, doc = globalThi
     return false;
   } finally {
     area?.remove?.();
+    focused?.focus?.({ preventScroll: true });
   }
 }
 
@@ -535,6 +560,7 @@ export class SFSymbolsPanel extends ConstructorBase {
   disconnectedCallback() {
     // the address belongs to the next page now
     clearTimeout(this._urlTimer);
+    clearTimeout(this._loadTimer);
     this._restoreCache?.();
     this._restoreCache = undefined;
     this._resize?.disconnect();
@@ -591,6 +617,11 @@ export class SFSymbolsPanel extends ConstructorBase {
         this._setQuery(this._input.value);
         const icon = this._firstIcon();
         if (icon) this._copyName(icon, this._cells.get(0));
+      } else if (ev.key === "ArrowDown") {
+        // from the search into the symbols, without tabbing past the buttons
+        ev.preventDefault();
+        this._setQuery(this._input.value);
+        this._focusCell(0);
       } else if (ev.key === "Escape" && this._input.value) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -623,6 +654,21 @@ export class SFSymbolsPanel extends ConstructorBase {
     this._sizer.addEventListener("click", (ev) => {
       const cell = ev.target.closest(".cell");
       if (cell) this._copy(cell);
+    });
+    this._sizer.addEventListener("keydown", (ev) => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey || !this._metrics) return;
+      const cell = ev.target.closest(".cell");
+      if (!cell) return;
+      const { cols } = this._metrics;
+      const rows = Math.floor(this._scroller.clientHeight / ROW_HEIGHT) - 1;
+      const next = moveFocus(ev.key, cell._index, cols, this._shown.length, rows);
+      if (next !== null) {
+        ev.preventDefault();
+        this._focusCell(next);
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault(); // first row: back to the search
+        this._input.focus();
+      }
     });
     this._scroller.addEventListener("scroll", () => this._schedule(), { passive: true });
     this._applyText();
@@ -666,9 +712,14 @@ export class SFSymbolsPanel extends ConstructorBase {
     } catch (err) {
       this._failed = true;
       this._message.textContent = this._text.failed;
-      globalThis.console?.warn(`SF Symbols panel: ${err?.message || err}`);
+      if (!this._warned) globalThis.console?.warn(`SF Symbols panel: ${err?.message || err}`);
+      this._warned = true;
+      // not after a rejected login: every further try would count as a failed one
+      clearTimeout(this._loadTimer);
+      if (err?.status !== 401 && err?.status !== 403) this._loadTimer = setTimeout(() => this._load(), LOAD_RETRY_MS);
       return;
     }
+    this._failed = false;
     if (!this._variants) this._prefs.style = "";
     this._syncButtons();
     this._message.textContent = this._text.empty;
@@ -722,6 +773,17 @@ export class SFSymbolsPanel extends ConstructorBase {
     });
   }
 
+  /** Scroll symbol `i` into view, draw its row and focus it. */
+  _focusCell(i) {
+    if (!this._metrics || i >= this._shown.length) return;
+    const top = Math.floor(i / this._metrics.cols) * ROW_HEIGHT;
+    const s = this._scroller;
+    if (top < s.scrollTop) s.scrollTop = top;
+    else if (top + ROW_HEIGHT > s.scrollTop + s.clientHeight) s.scrollTop = top + ROW_HEIGHT - s.clientHeight;
+    this._render(false);
+    this._cells.get(i)?.focus({ preventScroll: true });
+  }
+
   _release(cell) {
     cell.remove();
     this._pool.push(cell);
@@ -750,6 +812,7 @@ export class SFSymbolsPanel extends ConstructorBase {
         const entry = this._shown[i];
         const icon = iconName(prefix, entry.name, style);
         cell.dataset.icon = icon;
+        cell._index = i;
         cell.title = icon;
         // screen readers announce the full name that a click copies (prefix and variant included)
         cell.setAttribute("aria-label", icon);

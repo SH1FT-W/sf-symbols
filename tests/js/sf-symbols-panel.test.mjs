@@ -13,6 +13,8 @@ import {
   displayName,
   gridMetrics,
   iconName,
+  LOAD_RETRY_MS,
+  moveFocus,
   normalizeQuery,
   QUERY_PARAM,
   queryFromUrl,
@@ -416,4 +418,81 @@ test("phones: the count and hint line wraps instead of running off the screen", 
   const narrow = source.slice(source.indexOf("@media (max-width: 600px)"));
   const rule = narrow.split("\n").find((line) => line.trim().startsWith(".count"));
   assert.match(rule, /white-space: normal/);
+});
+
+test("arrow keys: move by cell, row and page, stop at the edges", () => {
+  // 10 symbols in 4 columns: rows 0-3, 4-7, 8-9
+  const at = (key, i, rows) => moveFocus(key, i, 4, 10, rows);
+  assert.equal(at("ArrowRight", 3), 4);
+  assert.equal(at("ArrowLeft", 0), null);
+  assert.equal(at("ArrowRight", 9), null);
+  assert.equal(at("ArrowDown", 1), 5);
+  assert.equal(at("ArrowDown", 7), 9, "into the shorter last row");
+  assert.equal(at("ArrowDown", 8), null);
+  assert.equal(at("ArrowUp", 2), null, "first row: the panel goes back to the search");
+  assert.equal(at("PageDown", 1, 2), 9);
+  assert.equal(at("PageUp", 9, 1), 5);
+  assert.equal(at("PageUp", 5, 0), 1);
+  assert.equal(at("Home", 7), 0);
+  assert.equal(at("End", 0), 9);
+  assert.equal(at("a", 0), null);
+});
+
+test("symbol data unreachable: the browser tries again by itself, not after a rejected login", async () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  const saved = globalThis.sfSymbols;
+  const warn = mock.method(console, "warn", () => {});
+  let status;
+  let calls = 0;
+  globalThis.sfSymbols = {
+    api: {
+      getIconList: async () => {
+        calls++;
+        throw Object.assign(new Error("down"), { status });
+      },
+      getVariants: async () => ({ h: [], m: [] }),
+    },
+  };
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  };
+  try {
+    const panel = new SFSymbolsPanel();
+    panel._message = {};
+    await panel._load();
+    assert.match(panel._message.textContent, /Trying again/);
+    mock.timers.tick(LOAD_RETRY_MS);
+    await settle();
+    assert.equal(calls, 2);
+    status = 401;
+    mock.timers.tick(LOAD_RETRY_MS);
+    await settle();
+    mock.timers.tick(LOAD_RETRY_MS);
+    await settle();
+    assert.equal(calls, 3);
+    assert.equal(warn.mock.callCount(), 1);
+  } finally {
+    globalThis.sfSymbols = saved;
+    warn.mock.restore();
+    mock.timers.reset();
+  }
+});
+
+test("nothing found: languages without own search terms are told what the search understands", () => {
+  for (const lang of ["fr", "nl", "es", "it", "zh-Hans"]) assert.match(textFor(lang).empty, /lamp/, lang);
+  assert.ok(searchEntries(entries, "lamp").length > 0);
+});
+
+test("copy fallback gives the focus back to the symbol inside the panel", async () => {
+  const calls = [];
+  const cell = { focus: (o) => calls.push(["focus", o]) };
+  const area = { style: {}, setAttribute() {}, select() {}, setSelectionRange() {}, remove: () => calls.push(["remove"]) };
+  const doc = {
+    activeElement: { shadowRoot: { activeElement: { shadowRoot: { activeElement: cell } } } },
+    createElement: () => area,
+    body: { appendChild() {} },
+    execCommand: () => true,
+  };
+  assert.equal(await copyText("sf:house", {}, doc), true);
+  assert.deepEqual(calls, [["remove"], ["focus", { preventScroll: true }]]);
 });

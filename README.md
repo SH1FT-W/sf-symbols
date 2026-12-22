@@ -57,7 +57,7 @@ The symbol data is generated on a Mac from Apple's SF Symbols app and belongs to
 |:--|:--|
 | Any icon field | `sf:` or `ios:` names, chosen in the icon picker. Multi-word searches work in natural order ("floor lamp" finds `lamp.floor`), German words too ("Stehlampe", "Rollladen", "Heizung", "Steckdose"). |
 | `#hierarchical` (`#h`), `#multicolor` (`#m`) | Appended to a name, e.g. `sf:cloud.sun.fill#multicolor`. 6,440 symbols have hierarchical layers, 2,749 multicolor; the rest stay monochrome. Cupertino's `#color`, `#invert` and `#fullcolor` draw monochrome, as before. |
-| Sidebar: **SF Symbols** | The symbol browser, for administrators. Follows the light and dark theme and works on phones. The search is part of the address (`/sf-symbols?q=lamp`), so a search can be bookmarked or shared as a link. Turn it off under **Configure** with *Show symbol browser in the sidebar*; icons keep working. |
+| Sidebar: **SF Symbols** | The symbol browser, for administrators. Follows the light and dark theme and works on phones. Arrow keys move through the symbols, Enter copies. The search is part of the address (`/sf-symbols?q=lamp`), so a search can be bookmarked or shared as a link. Turn it off under **Configure** with *Show symbol browser in the sidebar*; icons keep working. |
 | CSS variable `--sf-symbols-white` | White parts of multicolor symbols use the text colour so they stay visible in light themes. Set `#ffffff` for Apple's white. |
 
 ```yaml
