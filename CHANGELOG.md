@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- Symbol set 27.3: 199 new symbols, among them wall-mounted home displays (`sf:homeview.wall.mounted`), an EV charging plug, a windsock, fitness equipment and iPhone Duo. No name is gone; Apple redrew about 90 symbols slightly. Browsers load the symbol data once again after this update.
+- Symbol set 27.3: 199 new symbols, among them wall-mounted home displays (`sf:homeview.wall.mounted`), an EV charging plug, a windsock, fitness equipment and iPhone Duo. No name is gone; Apple redrew about 90 symbols slightly, and five (e.g. `sf:airplane.ticket`) no longer have variants and stay in one color. Browsers load the symbol data once again after this update.
 - Search finds far more everyday smart-home words, in the icon picker and in the symbol browser: German ones such as "Küche", "Haustür", "Kaffeemaschine", "Lichterkette", "Kamin", "Urlaub", "Wärmepumpe", and English ones Apple does not have, such as "roller shutter", "heat pump", "presence", "smoke detector", "leak". "Lichtleiste" no longer finds the power strip.
+- Symbol browser: whole words come first. "Mond" shows the moon instead of "diamond", "Bad" the shower instead of hundreds of badges.
+- Symbol browser: symbols that start with a number are at the end, so it no longer opens with screens full of digits.
 
 ## 26.12.4 – 22.12.2026
 

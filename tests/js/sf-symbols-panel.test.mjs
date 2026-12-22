@@ -69,6 +69,35 @@ test("panel search: exact names first, natural word order, German terms", () => 
   assert.ok(lamp.indexOf("lamp.floor") < lamp.indexOf("lightbulb"));
 });
 
+test("panel search: whole words before names that only contain the letters", () => {
+  assert.equal(names("Mond", null, 1)[0], "moon", "not diamond");
+  assert.match(names("Bad", null, 1)[0], /^(toilet|bathtub|shower|spigot)/, "not badge");
+  assert.equal(names("Auto", null, 1)[0].startsWith("auto"), true, "Apple's own names keep going first");
+  assert.ok(names("Ventil", null, 1)[0].startsWith("spigot"), "not the start of Ventilator");
+  // Unfinished words still find what they found before
+  assert.ok(names("roll", null, 50).some((n) => n.startsWith("roller.shade")));
+});
+
+test("panel search: everyday smart-home words find something, German and English", () => {
+  const words = {
+    de: `Küche Bad Schlafzimmer Wohnzimmer Esszimmer Kinderzimmer Büro Keller Flur Haustür Gartentor Kaffeemaschine
+      Lichterkette Dimmer Szene Kino Kamin Kerze Weihnachtsbaum Urlaub Abwesend Anwesend Wartung Waage Pumpe Ventil Öl
+      Wärmepumpe Rasenmäher Mähroboter Pollen Recycling Gesperrt Wandtablet Feuerlöscher Steckdosenleiste`,
+    en: `kitchen bathroom bedroom basement shutter leak presence recycling pollen meter dimmer candle christmas wallbox
+      away garbage laundry`,
+  };
+  for (const w of `${words.de} ${words.en}`.split(/\s+/)) assert.ok(names(w).length, w);
+  for (const w of ["roller shutter", "window blind", "heat pump", "lawn mower", "smoke detector", "solar panel",
+    "front door", "coffee machine", "gelber sack"]) assert.ok(names(w).length, w);
+  assert.ok(!names("Lichtleiste", null, 99).includes("poweroutlet.strip"));
+});
+
+test("browser opens with things, symbols that start with a number come last", () => {
+  assert.doesNotMatch(entries[0].name, /^\d/);
+  assert.match(entries.at(-1).name, /^\d/);
+  assert.equal(new Set(entries.map((e) => e.name)).size, entries.length);
+});
+
 test("panel search: variant filter limits the list", async () => {
   const variants = { m: new Set(["cloud.sun.fill", "house.fill"]) };
   assert.deepEqual(names("", variants.m, 10), ["cloud.sun.fill", "house.fill"]);
@@ -82,19 +111,19 @@ test("panel search: fast enough for every keystroke", () => {
 });
 
 test("virtual grid: columns from the width, only visible rows rendered", () => {
-  assert.deepEqual(gridMetrics(880, 8284, 88, 96), { cols: 10, cellWidth: 88, rows: 810, height: 77760 });
+  assert.deepEqual(gridMetrics(880, 8091, 88, 96), { cols: 10, cellWidth: 88, rows: 810, height: 77760 });
   assert.equal(gridMetrics(358, 10, 88).cols, 4); // iPhone width minus padding
   assert.equal(gridMetrics(50, 10, 88).cols, 1);
   assert.deepEqual(gridMetrics(400, 0, 88), { cols: 4, cellWidth: 100, rows: 0, height: 0 });
   // top: rows 0..(viewport/rowHeight + overscan)
-  assert.deepEqual(visibleRange(0, 960, 10, 8284, 96, 3), { start: 0, end: 130 });
+  assert.deepEqual(visibleRange(0, 960, 10, 8091, 96, 3), { start: 0, end: 130 });
   // far down: overscan above and below
-  assert.deepEqual(visibleRange(96 * 100, 960, 10, 8284, 96, 3), { start: 970, end: 1130 });
+  assert.deepEqual(visibleRange(96 * 100, 960, 10, 8091, 96, 3), { start: 970, end: 1130 });
   // end of the list never goes past count
-  assert.deepEqual(visibleRange(96 * 808, 960, 10, 8284, 96, 3), { start: 8050, end: 8284 });
+  assert.deepEqual(visibleRange(96 * 808, 960, 10, 8091, 96, 3), { start: 8050, end: 8091 });
   assert.deepEqual(visibleRange(0, 960, 4, 0), { start: 0, end: 0 });
   // grid not visible at all (scrolled away): only the overscan rows near the top
-  assert.deepEqual(visibleRange(-5000, 0, 10, 8284, 96, 3), { start: 0, end: 30 });
+  assert.deepEqual(visibleRange(-5000, 0, 10, 8091, 96, 3), { start: 0, end: 30 });
 });
 
 test("virtual grid: visible window whether the scroller or the page scrolls", () => {
@@ -147,7 +176,7 @@ test("panel texts: German for German users, English otherwise", () => {
   assert.equal(textFor("de-CH").mono, "Einfarbig");
   assert.equal(textFor("ja").search, "Search symbols");
   assert.equal(textFor(undefined).copied("sf:a"), "Copied sf:a");
-  assert.match(textFor("en").count(5, 8284), /^5 of 8.?091$/);
+  assert.match(textFor("en").count(5, 8091), /^5 of 8.?091$/);
 });
 
 test("browser keeps every chunk while open: one fetch per chunk, not one per cell", async () => {
@@ -249,8 +278,8 @@ test("panel texts: French, Dutch, Spanish, Italian and simplified Chinese, compl
     for (const [key, value] of Object.entries(t)) {
       assert.equal(typeof value, typeof en[key], `${lang}.${key}`);
       if (typeof value === "function") {
-        assert.match(value(5, 8284), /5|8.?091/, `${lang}.${key}`);
-        assert.ok(!value(5, 8284).includes("undefined"), `${lang}.${key}`);
+        assert.match(value(5, 8091), /5|8.?091/, `${lang}.${key}`);
+        assert.ok(!value(5, 8091).includes("undefined"), `${lang}.${key}`);
       } else {
         assert.ok(value.length > 0, `${lang}.${key}`);
       }

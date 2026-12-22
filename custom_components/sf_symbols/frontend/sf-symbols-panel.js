@@ -206,18 +206,23 @@ export function iconName(prefix, name, style = "") {
 /**
  * Search entries from the "sf:" picker list ({name, keywords}; keywords already contain the name
  * parts). `parts` = name parts, `words` = name parts, keywords and the words of multi-word keywords
- * ("floor-lamp" → "floor", "lamp").
+ * ("floor-lamp" → "floor", "lamp"). Names that start with a number (hundreds of "01.circle") go last,
+ * so the browser does not open with screens full of digits.
  */
 export function buildEntries(list) {
-  return list.map(({ name, keywords = [] }) => {
+  const entries = list.map(({ name, keywords = [] }) => {
     const parts = name.split(".");
     const words = new Set(parts);
     for (const k of keywords) {
       words.add(k);
       if (k.includes("-")) for (const w of k.split("-")) if (w) words.add(w);
     }
-    return { name, parts, words: [...words] };
+    // One string each, every word between line breaks: searching it is much faster than going through lists
+    const text = (list) => `\n${list.join("\n")}\n`;
+    return { name, parts: text(parts), words: text([...words]) };
   });
+  const digit = (e) => /^\d/.test(e.name);
+  return [...entries.filter((e) => !digit(e)), ...entries.filter(digit)];
 }
 
 /** Lower case, without "sf:"/"ios:" and "#variant", "-"/"_"/spaces as Apple's ".". */
@@ -230,8 +235,10 @@ export function normalizeQuery(query) {
 }
 
 /**
- * Filters and ranks: exact name, name prefix, every word starts a name part, name contains the
- * query, every word starts a keyword. Within a rank shorter names first, then index order.
+ * Filters and ranks: exact name, its variations, every word is a name part, every word is a keyword;
+ * then unfinished words: name prefix, every word starts a name part, every word starts a keyword, name
+ * contains the query. Whole words go first, so "Mond" shows the moon and not "diamond", "Bad" the
+ * shower and not "badge". Within a rank shorter names first, then index order.
  * `allowed` (Set of names) limits the result, e.g. to symbols with a multicolor variant.
  */
 export function searchEntries(entries, query, allowed = null) {
@@ -239,17 +246,25 @@ export function searchEntries(entries, query, allowed = null) {
   const pool = allowed ? entries.filter((e) => allowed.has(e.name)) : entries;
   if (!q) return pool;
   const tokens = q.split(".");
-  const starts = (list) => tokens.every((t) => list.some((w) => w.startsWith(t)));
+  const beginnings = tokens.map((t) => `\n${t}`);
+  const wholes = beginnings.map((t) => `${t}\n`);
+  const starts = (text) => beginnings.every((t) => text.includes(t));
+  const whole = (text) => wholes.every((t) => text.includes(t));
   const hits = [];
   for (let i = 0; i < pool.length; i++) {
     const e = pool[i];
     let rank;
-    if (e.name === q) rank = 0;
-    else if (e.name.startsWith(q)) rank = 1;
-    else if (starts(e.parts)) rank = 2;
-    else if (e.name.includes(q)) rank = 3;
-    else if (starts(e.words)) rank = 4;
-    else continue;
+    // The name parts are among the words, so most symbols are ruled out by the first check
+    if (!starts(e.words)) {
+      if (!e.name.includes(q)) continue;
+      rank = e.name.startsWith(q) ? 4 : 7;
+    } else if (e.name === q) rank = 0;
+    else if (e.name.startsWith(`${q}.`)) rank = 1;
+    else if (whole(e.parts)) rank = 2;
+    else if (whole(e.words)) rank = 3;
+    else if (e.name.startsWith(q)) rank = 4;
+    else if (starts(e.parts)) rank = 5;
+    else rank = 6;
     hits.push({ rank, len: e.name.length, i });
   }
   hits.sort((a, b) => a.rank - b.rank || a.len - b.len || a.i - b.i);
