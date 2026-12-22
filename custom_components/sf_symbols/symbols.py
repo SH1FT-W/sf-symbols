@@ -64,6 +64,16 @@ class SymbolData:
     _cache: dict[str, bytes] = field(default_factory=dict, repr=False)
 
     @property
+    def data_version(self) -> str:
+        """Folder of the symbol data in the URLs: changes only with the symbols, not with every integration update.
+
+        Raise the number in front when the served format changes (e.g. `variants.json`) but the symbols do not.
+        Without a hash (incomplete `meta.json`) the integration version, so nothing outdated is kept.
+        """
+        data_hash = self.meta.get("hash")
+        return f"d1-{data_hash}" if data_hash else self.version
+
+    @property
     def symbol_count(self) -> int:
         return int(self.meta.get("symbols", 0))
 
@@ -91,6 +101,7 @@ class SymbolData:
                 "frame": self.meta.get("frame", 24),
                 "chunks": self.meta.get("chunks", 256),
                 "version": self.version,
+                "data": self.data_version,
                 "setVersion": self.set_version,
             }
             source = self.frontend_source.decode("utf-8")

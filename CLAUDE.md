@@ -38,7 +38,8 @@
   aktualisieren, Skript laufen lassen, Version erhöhen.
 - `tools/preview.py` = PNG-Kontaktbogen zum Ansehen, `tools/logos.py` = Logo-Varianten/Vergleich/brand.
 - `__init__.py` Server: Lade-Modul und Panel öffentlich, Symboldaten nur mit Login; Version (Integration + Daten-
-  + JS-Hash) im Pfad → Cache-Busting. Repair-Hinweis `cupertino_installed`, solange Cupertino da ist.
+  + JS-Hash) im Pfad der Module → Cache-Busting. Symboldaten liegen unter `d1-<Daten-Hash>`, damit ein Update ohne neue
+  Symbole den Browser-Cache behält (Format der Daten geändert, Hash gleich → Ziffer in `data_version` erhöhen). Repair-Hinweis `cupertino_installed`, solange Cupertino da ist.
 - `custom_components/sf_symbols/frontend/`: `sf-symbols.js` Lade-Modul (`window.customIcons.sf/.ios`), `sf-symbols-panel.js` Symbol-Browser
   (Seitenleisten-Panel seit 26.11.1, nur Admins, Option `show_panel`).
 

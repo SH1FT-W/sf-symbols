@@ -69,9 +69,11 @@ def _current(hass: HomeAssistant) -> SymbolData | None:
 
 def _cache_header(data: SymbolData, version: str, *, private: bool) -> str:
     """Old versions (browser cache after an update) get the current content, but without long-term caching."""
-    if version != data.version:
-        return "no-cache"
-    return CACHE_IMMUTABLE_PRIVATE if private else CACHE_IMMUTABLE
+    if private and version in (data.data_version, data.version):
+        return CACHE_IMMUTABLE_PRIVATE
+    if not private and version == data.version:
+        return CACHE_IMMUTABLE
+    return "no-cache"
 
 
 async def _read(hass: HomeAssistant, data: SymbolData, path: str) -> bytes | None:

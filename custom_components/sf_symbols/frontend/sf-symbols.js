@@ -22,6 +22,10 @@ const VARIANTS = { hierarchical: "h", h: "h", multicolor: "m", m: "m" };
 // Memory limits: decoded chunks are large (≈ 37 symbols each), layer info is per painted icon.
 export const MAX_CHUNKS = 48;
 export const MAX_LAYERS = 600;
+// Finished drawings (small), so an icon shown again needs neither fetch nor JSON parsing even when its chunk is gone.
+export const MAX_ICONS = 600;
+// Pauses before the outline of an icon is requested again (Home Assistant restarting, connection lost): 4 minutes.
+export const RETRY_MS = [1000, 2000, 4000, 8000, 15000, 30000, 60000, 60000, 60000];
 
 export function fnv1a(text) {
   let h = 0x811c9dc5;
@@ -154,18 +158,47 @@ export function layered(variant, layers, mark = MARK[variant], fit = (d) => d) {
   return { path: primary + mark + id, secondaryPath: secondary || undefined, layers: out };
 }
 
-export function createSFSymbols({ base, fetchJson, warn = () => {} }) {
+export function createSFSymbols({
+  base,
+  fetchJson,
+  warn = () => {},
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+}) {
   const chunks = new Lru(MAX_CHUNKS);
   const layers = new Lru(MAX_LAYERS);
+  const icons = new Lru(MAX_ICONS); // "sf:cloud#m" → {icon, layers}
   const warned = new Set();
   const lists = {};
   let index = null;
+
+  /**
+   * HA asks for an icon once and keeps it empty when the answer is empty. So a chunk that cannot be
+   * reached right now is requested again for a while instead of giving up. Not after a rejected login
+   * (401/403): every further try would count as a failed login.
+   */
+  const fetchChunk = async (key) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await fetchJson(`${base}${key}.json`);
+      } catch (err) {
+        // data not reachable: say so once
+        if (!warned.has("fetch")) {
+          warned.add("fetch");
+          warn(`SF Symbols: icon data not reachable (${err?.message || err})`);
+        }
+        // layers (v/) are optional, the icon is drawn in one colour without them: no waiting
+        const denied = err?.status === 401 || err?.status === 403;
+        if (denied || !key.startsWith("m/") || attempt >= RETRY_MS.length) throw err;
+        await sleep(RETRY_MS[attempt]);
+      }
+    }
+  };
 
   const chunk = (kind, idx) => {
     const key = `${kind}/${idx}`;
     let p = chunks.get(key);
     if (!p) {
-      p = fetchJson(`${base}${key}.json`).catch((err) => {
+      p = fetchChunk(key).catch((err) => {
         chunks.delete(key);
         throw err;
       });
@@ -181,17 +214,18 @@ export function createSFSymbols({ base, fetchJson, warn = () => {} }) {
   };
 
   const getIcon = async (prefix, icon) => {
+    const key = `${prefix}:${icon}`;
+    const known = icons.get(key);
+    if (known) {
+      if (known.layers) layers.set(known.icon.path, known.layers);
+      return known.icon;
+    }
     const { name, variant } = parseIcon(prefix, icon);
     let found;
     try {
       found = await outline(name);
     } catch (err) {
-      // data not reachable (offline, token rejected): draw nothing, try again next time, say so once
-      if (!warned.has("fetch")) {
-        warned.add("fetch");
-        warn(`SF Symbols: icon data not reachable (${err?.message || err})`);
-      }
-      return {};
+      return {}; // draw nothing, try again next time
     }
     if (!found) {
       if (!warned.has(`${prefix}:${name}`)) {
@@ -203,15 +237,25 @@ export function createSFSymbols({ base, fetchJson, warn = () => {} }) {
     const [x, y, w, h, d] = found.entry;
     const { viewBox, scale, ox, oy } = fitFor(prefix, [x, y, w, h]);
     const fit = (p) => scalePath(p, scale, ox, oy);
+    let complete = true;
     if (variant) {
-      const vars = (await chunk("v", chunkOf(found.name)).catch(() => ({})))[found.name];
+      const vars = (
+        await chunk("v", chunkOf(found.name)).catch(() => {
+          complete = false; // one colour for now, layers next time
+          return {};
+        })
+      )[found.name];
       if (vars?.[variant]) {
         const icn = layered(variant, vars[variant], MARK[variant], fit);
         layers.set(icn.path, icn.layers);
-        return { path: icn.path, secondaryPath: icn.secondaryPath, viewBox };
+        const result = { path: icn.path, secondaryPath: icn.secondaryPath, viewBox };
+        icons.set(key, { icon: result, layers: icn.layers });
+        return result;
       }
     }
-    return { path: fit(d), viewBox };
+    const result = { path: fit(d), viewBox };
+    if (complete) icons.set(key, { icon: result });
+    return result;
   };
 
   /**
@@ -269,7 +313,7 @@ export function createSFSymbols({ base, fetchJson, warn = () => {} }) {
     };
   };
 
-  return { getIcon, getIconList, getVariants, widenCache, chunks, layers };
+  return { getIcon, getIconList, getVariants, widenCache, chunks, layers, icons };
 }
 
 /** Logged-in user's auth object (home-assistant-js-websocket Auth / Companion app's ExternalAuth). */
@@ -331,7 +375,7 @@ export function createAuthFetch({ getAuth, fetchImpl }) {
         await auth.refreshAccessToken();
         continue;
       }
-      if (!res.ok) throw new Error(`${url}: ${res.status}`);
+      if (!res.ok) throw Object.assign(new Error(`${url}: ${res.status}`), { status: res.status });
       return res.json();
     }
   };
@@ -372,8 +416,36 @@ export function hookUpdated(updated, layers) {
   };
 }
 
+/**
+ * Icons rendered before this module was there (slow connection, integration just set up): <ha-icon> found
+ * no icon set, switched to its legacy rendering and stays empty. Let those load again. Runs once.
+ * Returns how many icons were asked to reload.
+ */
+export function healIcons(root) {
+  let count = 0;
+  for (const el of root?.querySelectorAll?.("*") ?? []) {
+    if (el.localName === "ha-icon" && el._legacy && /^(sf|ios):/.test(el.icon || "")) {
+      const { icon } = el;
+      el._legacy = false;
+      el.icon = undefined;
+      el.icon = icon;
+      count++;
+    }
+    if (el.shadowRoot) count += healIcons(el.shadowRoot);
+  }
+  return count;
+}
+
+/**
+ * Folder of the symbol data. It only changes when the symbols do (CONFIG.data), not with every
+ * integration update, so the browser keeps what it already loaded.
+ */
+export function dataBase(moduleUrl, data) {
+  return new URL(data ? `../${data}/` : ".", moduleUrl).href;
+}
+
 function register(win) {
-  const base = new URL(".", import.meta.url).href;
+  const base = dataBase(import.meta.url, CONFIG.data);
   const api = createSFSymbols({
     base,
     fetchJson: createAuthFetch({ getAuth: authSource(win), fetchImpl: (...args) => win.fetch(...args) }),
@@ -406,6 +478,11 @@ function register(win) {
     proto.__sfSymbols = true;
     proto.updated = hookUpdated(proto.updated, api.layers);
   });
+  try {
+    healIcons(win.document);
+  } catch (e) {
+    /* only a repair: never break the module */
+  }
 }
 
 if (typeof window !== "undefined" && !window.sfSymbols) register(window);

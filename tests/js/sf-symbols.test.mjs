@@ -12,15 +12,18 @@ import {
   chunkOf,
   createAuthFetch,
   createSFSymbols,
+  dataBase,
   findAuth,
   fitFor,
   fnv1a,
+  healIcons,
   hookUpdated,
   layered,
   Lru,
   MAX_CHUNKS,
   paintLayers,
   parseIcon,
+  RETRY_MS,
   scalePath,
   viewBoxFor,
 } from "../../custom_components/sf_symbols/frontend/sf-symbols.js";
@@ -104,7 +107,7 @@ test("Daten nicht erreichbar (kein Login): leeres Ergebnis, kein Absturz, späte
     base: "/x/",
     fetchJson: async (url) => {
       calls.push(url);
-      if (fail) throw new Error(`${url}: 401`);
+      if (fail) throw Object.assign(new Error(`${url}: 401`), { status: 401 });
       return { house: [0, 0, 20, 20, "M0 0h1z"] };
     },
     warn: (msg) => seen.push(msg),
@@ -117,6 +120,113 @@ test("Daten nicht erreichbar (kein Login): leeres Ergebnis, kein Absturz, späte
   fail = false;
   assert.equal((await local.getIcon("sf", "house")).path, "M0 0h1z");
   assert.equal(calls.length, 4);
+});
+
+test("data unreachable for a moment (Home Assistant restarting): the icon appears by itself", async () => {
+  // HA asks once per icon: an empty answer would leave it blank until the page is reloaded
+  const slept = [];
+  const seen = [];
+  let calls = 0;
+  const local = createSFSymbols({
+    base: "/x/",
+    fetchJson: async () => {
+      if (++calls === 1) throw new TypeError("Failed to fetch");
+      if (calls === 2) throw Object.assign(new Error("404"), { status: 404 });
+      return { house: [0, 0, 20, 20, "M0 0h1z"] };
+    },
+    warn: (msg) => seen.push(msg),
+    sleep: async (ms) => slept.push(ms),
+  });
+  const [a, b] = await Promise.all([local.getIcon("sf", "house"), local.getIcon("ios", "house")]);
+  assert.equal(a.path, "M0 0h1z");
+  assert.equal(b.path, "M0 0h1z");
+  assert.equal(calls, 3, "icons of one chunk share the tries");
+  assert.deepEqual(slept, RETRY_MS.slice(0, 2));
+  assert.equal(seen.length, 1);
+});
+
+test("data unreachable for good: gives up, empty icon", async () => {
+  let calls = 0;
+  const local = createSFSymbols({
+    base: "/x/",
+    fetchJson: async () => {
+      calls++;
+      throw new TypeError("Failed to fetch");
+    },
+    sleep: async () => {},
+  });
+  assert.deepEqual(await local.getIcon("sf", "house"), {});
+  assert.equal(calls, RETRY_MS.length + 1);
+});
+
+test("layers unreachable: one colour at once, layers with the next request", async () => {
+  let fail = true;
+  const local = createSFSymbols({
+    base: "/x/",
+    fetchJson: async (url) => {
+      if (url.includes("/m/")) return { house: [0, 0, 20, 20, "M0 0h1z"] };
+      if (fail) throw new TypeError("Failed to fetch");
+      return { house: { m: [["#ff0000", 1, "M1 1h1z"]] } };
+    },
+    sleep: async () => assert.fail("waited"),
+  });
+  assert.equal((await local.getIcon("sf", "house#m")).path, "M0 0h1z");
+  fail = false;
+  assert.ok(local.layers.has((await local.getIcon("sf", "house#m")).path));
+});
+
+test("icons shown again come from memory, even when their chunk was dropped", async () => {
+  let calls = 0;
+  const local = createSFSymbols({
+    base: "/x/",
+    fetchJson: async (url) => {
+      calls++;
+      if (url.includes("/v/")) return { house: { m: [["#ff0000", 1, "M1 1h1z"]] } };
+      return { house: [0, 0, 20, 20, "M0 0h1z"] };
+    },
+  });
+  const first = await local.getIcon("sf", "house#m");
+  local.chunks.clear();
+  local.layers.clear();
+  assert.deepEqual(await local.getIcon("sf", "house#m"), first);
+  assert.equal(calls, 2);
+  assert.ok(local.layers.has(first.path), "layers are there for the ha-svg-icon hook");
+});
+
+test("icons rendered before the module arrived are loaded again", () => {
+  const sets = [];
+  const icon = (name, legacy) => ({
+    localName: "ha-icon",
+    _legacy: legacy,
+    _icon: name,
+    get icon() {
+      return this._icon;
+    },
+    set icon(v) {
+      sets.push([name, v, this._legacy]);
+      this._icon = v;
+    },
+  });
+  const card = {
+    localName: "hui-card",
+    shadowRoot: { querySelectorAll: () => [icon("ios:lamp-floor", true), icon("other:x", true)] },
+  };
+  const root = { querySelectorAll: () => [icon("sf:house", true), icon("sf:tv", false), icon("mdi:home", false), card] };
+  assert.equal(healIcons(root), 2);
+  assert.deepEqual(sets, [
+    ["sf:house", undefined, false],
+    ["sf:house", "sf:house", false],
+    ["ios:lamp-floor", undefined, false],
+    ["ios:lamp-floor", "ios:lamp-floor", false],
+  ]);
+  assert.equal(healIcons(undefined), 0);
+});
+
+test("symbol data has its own folder, so an update without new symbols keeps the browser cache", () => {
+  const module = (v) => `https://ha.local/sf_symbols/${v}/sf-symbols.js`;
+  assert.equal(dataBase(module("26.12.3-a-b"), "d1-abc"), "https://ha.local/sf_symbols/d1-abc/");
+  assert.equal(dataBase(module("26.12.4-a-c"), "d1-abc"), "https://ha.local/sf_symbols/d1-abc/");
+  assert.equal(dataBase(module("1"), undefined), "https://ha.local/sf_symbols/1/");
 });
 
 test("umbenannte Symbole lösen über Aliase auf", async () => {

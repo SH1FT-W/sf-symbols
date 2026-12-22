@@ -23,6 +23,7 @@ from custom_components.sf_symbols.const import (
     CONF_SHOW_PANEL,
     DATA_DIR,
     DOMAIN,
+    FRONTEND_FILE,
     ISSUE_CUPERTINO,
     PANEL_ELEMENT,
     PANEL_URL_PATH,
@@ -61,6 +62,7 @@ async def test_module_served_with_config(
     assert "__SF_CONFIG__" not in body
     assert f'"version": "{setup.runtime_data.version}"' in body
     assert '"chunks": 256' in body
+    assert f'"data": "{setup.runtime_data.data_version}"' in body
 
 
 async def test_data_served_gzip(
@@ -115,6 +117,25 @@ async def test_old_version_not_cached(
     resp = await (await hass_client_no_auth()).get("/sf_symbols/0.9.0-alt/sf-symbols.js")
     assert resp.status == 200
     assert resp.headers["Cache-Control"] == "no-cache"
+
+
+async def test_data_folder_survives_updates(
+    hass: HomeAssistant, setup: MockConfigEntry, hass_client: ClientSessionGenerator
+) -> None:
+    """The data folder depends on the symbols only: an update without new symbols keeps the browser cache."""
+    data = setup.runtime_data
+    client = await hass_client()
+    for path in ("index.json", "variants.json", "m/00.json", "v/1f.json"):
+        resp = await client.get(f"/sf_symbols/{data.data_version}/{path}")
+        assert resp.status == 200
+        assert resp.headers["Cache-Control"] == CACHE_IMMUTABLE_PRIVATE
+    # the modules change with every update: long-term caching only under the integration's version
+    resp = await client.get(f"/sf_symbols/{data.data_version}/{MODULE_FILE}")
+    assert resp.headers["Cache-Control"] == "no-cache"
+    other = load_symbol_data(DATA_DIR, FRONTEND_FILE, "99.1.1")
+    assert other.version != data.version
+    assert other.data_version == data.data_version
+    assert META["hash"] in data.data_version
 
 
 async def test_bad_paths_404(hass: HomeAssistant, setup: MockConfigEntry, hass_client: ClientSessionGenerator) -> None:
@@ -191,6 +212,7 @@ def test_load_symbol_data_checks(tmp_path: Path) -> None:
     (tmp_path / "m").mkdir()
     data = load_symbol_data(tmp_path, js, "1")
     assert data.version.startswith("1-x-")
+    assert data.data_version == data.version  # no hash: never keep data beyond an update
     assert data.data_file("m/00.json") is None  # file missing
     assert data.data_file("meta.json") is None  # not a data path
     assert data.set_version == "?"

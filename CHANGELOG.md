@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Icons that could not be loaded right away now appear by themselves: when Home Assistant restarts or the connection drops, the module asks again for about four minutes. Before, they stayed blank until the page was reloaded.
+- Icons no longer stay blank when the page is faster than the SF Symbols module (slow connection, first visit after an update). Icons drawn too early are loaded again.
+- Faster after updates: the symbol data has its own address that only changes with a new symbol set. An update of the integration no longer makes every browser download it again (about 670 KB for a view with 60 icons).
+- Icons shown before come straight from memory, also on dashboards with more than about 50 different icons.
+
 ## 26.12.3 – 20.12.2026
 
 - Symbol browser on phones: the line with the count and the hint wraps instead of running off the screen (cut off since 26.12.1, when the hint got longer).

@@ -79,7 +79,7 @@ icon: sf:cloud.sun.fill#multicolor
 <details>
 <summary>Troubleshooting</summary>
 
-- **Icons are empty.** Reload the browser, if needed twice because of the cache, and check that the integration is set up.
+- **Icons are empty.** After a restart of Home Assistant or a lost connection they come back by themselves within a few minutes. Otherwise reload the browser, if needed twice because of the cache, and check that the integration is set up.
 - **Symbol browser missing.** It is only shown to administrators and can be turned off in the options. After an update, reload the browser.
 - **Copy does not work.** Browsers only allow the clipboard on HTTPS or through a fallback; if both are blocked, the message shows the name for 10 seconds so you can select and copy it by hand.
 - **Unknown name.** The browser console shows `SF Symbols: unknown icon …` once per name.
@@ -105,7 +105,7 @@ Icons using `sf:` or `ios:` are empty afterwards.
 |:--|:--|
 | Loader module | Public, because browsers load it before login. Fetches the symbol data with the logged-in user's token, also in the Companion app. |
 | Symbol data | Outlines in 256 gzip chunks (about 20 KB each) plus `index.json` and `variants.json`, loaded on demand, cached for a year. Only with a login (401 otherwise). |
-| Versioned URLs | The version is in every URL, so an update reaches every browser at once. |
+| Versioned URLs | The version is in the URL of the modules, so an update reaches every browser at once. The symbol data has its own version and is only loaded again when the symbols change. |
 | `tools/build_icons.py` | On macOS with the SF Symbols app: macOS draws every symbol in all three modes into vector PDFs (`tools/render_symbols.swift`), the script turns Apple's masks into plain SVG paths and adds names, aliases and keywords. About 25 seconds. |
 
 `uv run tools/preview.py out.png lamp.floor house` renders a contact sheet for a visual check. A data update means running the script after a new SF Symbols app and bumping the version.
