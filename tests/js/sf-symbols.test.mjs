@@ -24,6 +24,7 @@ import {
   paintLayers,
   parseIcon,
   RETRY_MS,
+  retryable,
   scalePath,
   viewBoxFor,
 } from "../../custom_components/sf_symbols/frontend/sf-symbols.js";
@@ -143,6 +144,24 @@ test("data unreachable for a moment (Home Assistant restarting): the icon appear
   assert.equal(calls, 3, "icons of one chunk share the tries");
   assert.deepEqual(slept, RETRY_MS.slice(0, 2));
   assert.equal(seen.length, 1);
+});
+
+test("no further tries after a rejected login: each would count as a failed one", async () => {
+  for (const err of [Object.assign(new Error("x"), { status: 401 }), Object.assign(new Error("x"), { status: 403 }), 2]) {
+    let calls = 0;
+    const local = createSFSymbols({
+      base: "/x/",
+      fetchJson: async () => {
+        calls++;
+        throw err; // 2 = ERR_INVALID_AUTH from auth.refreshAccessToken()
+      },
+      sleep: async () => {},
+    });
+    assert.deepEqual(await local.getIcon("sf", "house"), {});
+    assert.equal(calls, 1);
+  }
+  assert.ok(retryable(new TypeError("Failed to fetch")));
+  assert.ok(retryable(Object.assign(new Error("x"), { status: 404 })));
 });
 
 test("data unreachable for good: gives up, empty icon", async () => {

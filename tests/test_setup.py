@@ -307,7 +307,7 @@ async def test_panel_registered_for_admins(
     assert resp.headers["Cache-Control"] == CACHE_IMMUTABLE
     body = await resp.text()
     assert 'customElements.define("sf-symbols-panel"' in body
-    assert 'import "./sf-symbols.js"' in body
+    assert 'from "./sf-symbols.js"' in body
     # unload removes the sidebar entry
     assert await hass.config_entries.async_unload(setup.entry_id)
     assert PANEL_URL_PATH not in hass.data[DATA_PANELS]

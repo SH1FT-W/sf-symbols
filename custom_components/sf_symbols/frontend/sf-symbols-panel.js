@@ -8,7 +8,7 @@
 // the address (/sf-symbols?q=lamp), so a search can be shared as a link.
 //
 // The data comes from the loader module (same version directory, same symbol files, nothing else).
-import "./sf-symbols.js";
+import { retryable } from "./sf-symbols.js";
 
 export const STYLE_SUFFIX = { "": "", h: "#hierarchical", m: "#multicolor" };
 export const MIN_CELL = 88;
@@ -714,9 +714,8 @@ export class SFSymbolsPanel extends ConstructorBase {
       this._message.textContent = this._text.failed;
       if (!this._warned) globalThis.console?.warn(`SF Symbols panel: ${err?.message || err}`);
       this._warned = true;
-      // not after a rejected login: every further try would count as a failed one
       clearTimeout(this._loadTimer);
-      if (err?.status !== 401 && err?.status !== 403) this._loadTimer = setTimeout(() => this._load(), LOAD_RETRY_MS);
+      if (retryable(err)) this._loadTimer = setTimeout(() => this._load(), LOAD_RETRY_MS);
       return;
     }
     this._failed = false;

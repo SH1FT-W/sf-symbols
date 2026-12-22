@@ -158,6 +158,15 @@ export function layered(variant, layers, mark = MARK[variant], fit = (d) => d) {
   return { path: primary + mark + id, secondaryPath: secondary || undefined, layers: out };
 }
 
+/**
+ * Worth another try: connection lost, server error, integration not loaded yet. Not after a rejected login,
+ * as every further try would count as a failed one (IP ban): 401/403, or refreshing the token failed, which
+ * Home Assistant's auth object reports with a plain code instead of an Error.
+ */
+export function retryable(err) {
+  return err instanceof Error && err.status !== 401 && err.status !== 403;
+}
+
 export function createSFSymbols({
   base,
   fetchJson,
@@ -173,8 +182,7 @@ export function createSFSymbols({
 
   /**
    * HA asks for an icon once and keeps it empty when the answer is empty. So a chunk that cannot be
-   * reached right now is requested again for a while instead of giving up. Not after a rejected login
-   * (401/403): every further try would count as a failed login.
+   * reached right now is requested again for a while instead of giving up.
    */
   const fetchChunk = async (key) => {
     for (let attempt = 0; ; attempt++) {
@@ -187,8 +195,7 @@ export function createSFSymbols({
           warn(`SF Symbols: icon data not reachable (${err?.message || err})`);
         }
         // layers (v/) are optional, the icon is drawn in one colour without them: no waiting
-        const denied = err?.status === 401 || err?.status === 403;
-        if (denied || !key.startsWith("m/") || attempt >= RETRY_MS.length) throw err;
+        if (!retryable(err) || !key.startsWith("m/") || attempt >= RETRY_MS.length) throw err;
         await sleep(RETRY_MS[attempt]);
       }
     }
