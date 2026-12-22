@@ -54,7 +54,7 @@ test("panel search: query normalised like an icon name", () => {
 });
 
 test("panel search: exact names first, natural word order, German terms", () => {
-  assert.equal(entries.length, 8091);
+  assert.equal(entries.length, 8284);
   assert.deepEqual(searchEntries(entries, ""), entries);
   assert.deepEqual(names("house", null, 2), ["house", "house.fill"]);
   assert.equal(names("sf:house.fill")[0], "house.fill");
@@ -78,23 +78,23 @@ test("panel search: variant filter limits the list", async () => {
 test("panel search: fast enough for every keystroke", () => {
   const start = performance.now();
   for (const q of ["l", "la", "lam", "lamp", "lamp f", "heizung", "arrow up circle"]) searchEntries(entries, q);
-  assert.ok(performance.now() - start < 300, "7 searches over 8091 symbols");
+  assert.ok(performance.now() - start < 300, "7 searches over 8284 symbols");
 });
 
 test("virtual grid: columns from the width, only visible rows rendered", () => {
-  assert.deepEqual(gridMetrics(880, 8091, 88, 96), { cols: 10, cellWidth: 88, rows: 810, height: 77760 });
+  assert.deepEqual(gridMetrics(880, 8284, 88, 96), { cols: 10, cellWidth: 88, rows: 810, height: 77760 });
   assert.equal(gridMetrics(358, 10, 88).cols, 4); // iPhone width minus padding
   assert.equal(gridMetrics(50, 10, 88).cols, 1);
   assert.deepEqual(gridMetrics(400, 0, 88), { cols: 4, cellWidth: 100, rows: 0, height: 0 });
   // top: rows 0..(viewport/rowHeight + overscan)
-  assert.deepEqual(visibleRange(0, 960, 10, 8091, 96, 3), { start: 0, end: 130 });
+  assert.deepEqual(visibleRange(0, 960, 10, 8284, 96, 3), { start: 0, end: 130 });
   // far down: overscan above and below
-  assert.deepEqual(visibleRange(96 * 100, 960, 10, 8091, 96, 3), { start: 970, end: 1130 });
+  assert.deepEqual(visibleRange(96 * 100, 960, 10, 8284, 96, 3), { start: 970, end: 1130 });
   // end of the list never goes past count
-  assert.deepEqual(visibleRange(96 * 808, 960, 10, 8091, 96, 3), { start: 8050, end: 8091 });
+  assert.deepEqual(visibleRange(96 * 808, 960, 10, 8284, 96, 3), { start: 8050, end: 8284 });
   assert.deepEqual(visibleRange(0, 960, 4, 0), { start: 0, end: 0 });
   // grid not visible at all (scrolled away): only the overscan rows near the top
-  assert.deepEqual(visibleRange(-5000, 0, 10, 8091, 96, 3), { start: 0, end: 30 });
+  assert.deepEqual(visibleRange(-5000, 0, 10, 8284, 96, 3), { start: 0, end: 30 });
 });
 
 test("virtual grid: visible window whether the scroller or the page scrolls", () => {
@@ -147,7 +147,7 @@ test("panel texts: German for German users, English otherwise", () => {
   assert.equal(textFor("de-CH").mono, "Einfarbig");
   assert.equal(textFor("ja").search, "Search symbols");
   assert.equal(textFor(undefined).copied("sf:a"), "Copied sf:a");
-  assert.match(textFor("en").count(5, 8091), /^5 of 8.?091$/);
+  assert.match(textFor("en").count(5, 8284), /^5 of 8.?091$/);
 });
 
 test("browser keeps every chunk while open: one fetch per chunk, not one per cell", async () => {
@@ -249,8 +249,8 @@ test("panel texts: French, Dutch, Spanish, Italian and simplified Chinese, compl
     for (const [key, value] of Object.entries(t)) {
       assert.equal(typeof value, typeof en[key], `${lang}.${key}`);
       if (typeof value === "function") {
-        assert.match(value(5, 8091), /5|8.?091/, `${lang}.${key}`);
-        assert.ok(!value(5, 8091).includes("undefined"), `${lang}.${key}`);
+        assert.match(value(5, 8284), /5|8.?091/, `${lang}.${key}`);
+        assert.ok(!value(5, 8284).includes("undefined"), `${lang}.${key}`);
       } else {
         assert.ok(value.length > 0, `${lang}.${key}`);
       }

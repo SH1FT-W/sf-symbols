@@ -423,9 +423,15 @@ def is_localized(name: str) -> bool:
     return len(parts) > 1 and parts[-1] in LOCALE_SUFFIXES
 
 
-def german_terms() -> dict[str, list[str]]:
-    data = json.loads((ROOT / "tools" / "keywords_de.json").read_text(encoding="utf-8"))
-    return {k: v for k, v in data.items() if not k.startswith("_")}
+def extra_terms() -> dict[str, list[str]]:
+    """Handwritten search terms: German words and everyday English ones Apple's keywords do not have."""
+    terms: dict[str, list[str]] = {}
+    for file in ("keywords_en.json", "keywords_de.json"):
+        data = json.loads((ROOT / "tools" / file).read_text(encoding="utf-8"))
+        for token, words in data.items():
+            if not token.startswith("_"):
+                terms.setdefault(token, []).extend(words)
+    return terms
 
 
 # Name parts that only describe the style, not the thing ("trash.fill" is no "fill trash").
@@ -440,7 +446,7 @@ def search_term(word: str) -> str:
 
 
 def keywords_for(name: str, search: dict[str, list[str]], enhanced: dict[str, list[str]], cats: dict[str, list[str]],
-                 de: dict[str, list[str]]) -> list[str]:  # fmt: skip
+                 extra: dict[str, list[str]]) -> list[str]:  # fmt: skip
     words: list[str] = []
 
     def add(word: str) -> None:
@@ -454,16 +460,16 @@ def keywords_for(name: str, search: dict[str, list[str]], enhanced: dict[str, li
     # natural word order: "lamp.floor" → "floor-lamp" (HA finds "floor lamp" then)
     if len(parts) >= 2 and parts[1] not in STYLE_PARTS:
         add(f"{parts[1]}-{parts[0]}")
-    # German terms only from the symbol's own name (parts and leading parts like "lamp.floor"): Apple's
+    # Own terms only from the symbol's own name (parts and leading parts like "lamp.floor"): Apple's
     # keyword lists are too loose for that ("gear" has "tv", "eject" has "trash").
     prefixes = {".".join(parts[:i]) for i in range(2, len(parts) + 1)}
-    german: list[str] = []
+    own: list[str] = []
     for token in {*parts, *prefixes}:
-        for g in de.get(token, []):
+        for g in extra.get(token, []):
             g = search_term(g)
-            if g not in german and g not in words:
-                german.append(g)
-    return words + sorted(german)
+            if g not in own and g not in words:
+                own.append(g)
+    return words + sorted(own)
 
 
 # ---------------------------------------------------------------- main
@@ -505,7 +511,7 @@ def main() -> int:
     categories = plist(meta_dir / "symbol_categories.plist")
     aliases = {**strings(meta_dir / "legacy_aliases.strings"), **strings(meta_dir / "name_aliases.strings")}
     app_info = plist(APP / "Contents" / "Info.plist")
-    de = german_terms()
+    extra = extra_terms()
 
     names = sorted(availability["symbols"])
     if args.only:
@@ -593,7 +599,9 @@ def main() -> int:
             digest.update(raw)
             (out / sub / f"{idx:02x}.json.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
     index = [
-        [name, keywords_for(name, search, enhanced, categories, de)] for name in sorted(mono) if not is_localized(name)
+        [name, keywords_for(name, search, enhanced, categories, extra)]
+        for name in sorted(mono)
+        if not is_localized(name)
     ]
     raw_index = json.dumps(index, separators=(",", ":"), ensure_ascii=False).encode()
     digest.update(raw_index)

@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme-title-dark.webp" />
-  <img src="docs/images/readme-title-light.webp" alt="SF Symbols: Apple's SF Symbols as icons in Home Assistant. 9,524 symbols. Hierarchical and multicolor. sf: and ios: prefixes." />
+  <img src="docs/images/readme-title-light.webp" alt="SF Symbols: Apple's SF Symbols as icons in Home Assistant. 9,723 symbols. Hierarchical and multicolor. sf: and ios: prefixes." />
 </picture>
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FSH1FT-W%2Fsf-symbols%2Fmain%2Fcustom_components%2Fsf_symbols%2Fmanifest.json&query=%24.version&label=version&style=flat-square&color=3D8BFF&labelColor=111111)](https://github.com/SH1FT-W/sf-symbols/releases/latest)
@@ -15,7 +15,7 @@
 
 <br/>
 
-Apple's SF Symbols as icons everywhere in Home Assistant: **9,524 symbols of SF Symbols 27.0**, in monochrome, hierarchical and multicolor, with an icon picker that also understands German smart-home words. It replaces [Cupertino Icons](https://github.com/menahishayan/HomeAssistant-Cupertino-Icons) without changing any dashboard, entity or Casora setting.
+Apple's SF Symbols as icons everywhere in Home Assistant: **9,723 symbols of SF Symbols 27.3**, in monochrome, hierarchical and multicolor, with an icon picker that also understands German smart-home words. It replaces [Cupertino Icons](https://github.com/menahishayan/HomeAssistant-Cupertino-Icons) without changing any dashboard, entity or Casora setting.
 
 The symbol data is generated on a Mac from Apple's SF Symbols app and belongs to Apple. It is not covered by the MIT license of the code, and Apple's brand symbols are not included.
 
@@ -24,13 +24,13 @@ The symbol data is generated on a Mac from Apple's SF Symbols app and belongs to
 |  | `sf:` | `ios:` |
 |:--|:--|:--|
 | Names | Apple's, e.g. `sf:lamp.floor` | Cupertino's, e.g. `ios:lamp-floor` |
-| Symbols | all 9,524; renamed Apple symbols resolve through Apple's alias tables | every Cupertino Icons 5.0.1 name (6,945) |
+| Symbols | all 9,723; renamed Apple symbols resolve through Apple's alias tables | every Cupertino Icons 5.0.1 name (6,945) |
 | Frame | one square for all, like MDI, so symbols line up with MDI icons | tight, like Cupertino |
 | Found in the picker by | name, Apple's keywords and categories, German terms | name |
 | Variants `#hierarchical`, `#multicolor` | ✓ | ✓ |
 | Best for | new icons | dashboards that already use Cupertino |
 
-**New in 26.11:** a symbol browser in the sidebar. Search every symbol, switch between `sf:` and `ios:` and the variants, and click to copy the name (or press Enter for the first hit). Every change is in the [changelog](CHANGELOG.md) (entries before 26.11.2 in German).
+**New in 26.12:** the symbols of SF Symbols 27.3 and a search that knows more smart-home words. **Since 26.11:** a symbol browser in the sidebar. Search every symbol, switch between `sf:` and `ios:` and the variants, and click to copy the name (or press Enter for the first hit). Every change is in the [changelog](CHANGELOG.md) (entries before 26.11.2 in German).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -55,8 +55,8 @@ The symbol data is generated on a Mac from Apple's SF Symbols app and belongs to
 
 | Where | What |
 |:--|:--|
-| Any icon field | `sf:` or `ios:` names, chosen in the icon picker. Multi-word searches work in natural order ("floor lamp" finds `lamp.floor`), German words too ("Stehlampe", "Rollladen", "Heizung", "Steckdose"). |
-| `#hierarchical` (`#h`), `#multicolor` (`#m`) | Appended to a name, e.g. `sf:cloud.sun.fill#multicolor`. 6,440 symbols have hierarchical layers, 2,749 multicolor; the rest stay monochrome. Cupertino's `#color`, `#invert` and `#fullcolor` draw monochrome, as before. |
+| Any icon field | `sf:` or `ios:` names, chosen in the icon picker. Multi-word searches work in natural order ("floor lamp" finds `lamp.floor`), everyday smart-home words too, in English ("roller shutter", "heat pump") and German ("Stehlampe", "Küche", "Kaffeemaschine"). |
+| `#hierarchical` (`#h`), `#multicolor` (`#m`) | Appended to a name, e.g. `sf:cloud.sun.fill#multicolor`. 6,593 symbols have hierarchical layers, 2,834 multicolor; the rest stay monochrome. Cupertino's `#color`, `#invert` and `#fullcolor` draw monochrome, as before. |
 | Sidebar: **SF Symbols** | The symbol browser, for administrators. Follows the light and dark theme and works on phones. Arrow keys move through the symbols, Enter copies. The search is part of the address (`/sf-symbols?q=lamp`), so a search can be bookmarked or shared as a link. Turn it off under **Configure** with *Show symbol browser in the sidebar*; icons keep working. |
 | CSS variable `--sf-symbols-white` | White parts of multicolor symbols use the text colour so they stay visible in light themes. Set `#ffffff` for Apple's white. |
 
@@ -69,9 +69,9 @@ icon: sf:cloud.sun.fill#multicolor
 <a id="good-to-know"></a>
 ## Good to know
 
-- Setup, options, the repair notice and the symbol browser speak English, German, French, Dutch, Spanish, Italian and simplified Chinese, following your Home Assistant language. Search terms are Apple's English keywords plus German terms.
+- Setup, options, the repair notice and the symbol browser speak English, German, French, Dutch, Spanish, Italian and simplified Chinese, following your Home Assistant language. Search terms are Apple's English keywords plus everyday smart-home words in English and German.
 - The picker lists every symbol twice (`ios:` and `sf:`), because Home Assistant shows every icon set.
-- The picker and the symbol browser list 8,091 symbols. The other 1,433 are language versions of the same symbols (Arabic or Hindi digits, Japanese letters and so on, e.g. `sf:character.ja`); they work when typed by name but are left out of the lists so each symbol shows up once.
+- The picker and the symbol browser list 8,284 symbols. The other 1,439 are language versions of the same symbols (Arabic or Hindi digits, Japanese letters and so on, e.g. `sf:character.ja`); they work when typed by name but are left out of the lists so each symbol shows up once.
 - Hierarchical and multicolor colours come from a small hook into Home Assistant's `ha-svg-icon`. If a frontend update breaks it, the icons fall back to Home Assistant's own two-tone rendering.
 - Variable values (e.g. `wifi` at 50 %), animations and gradients are not supported. The image inside `apple.writing.tools` is left out.
 - The symbol data is only served with a Home Assistant login. On the login page or with an expired session icons stay empty until you are logged in.

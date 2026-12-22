@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Symbol set 27.3: 199 new symbols, among them wall-mounted home displays (`sf:homeview.wall.mounted`), an EV charging plug, a windsock, fitness equipment and iPhone Duo. No name is gone; Apple redrew about 90 symbols slightly. Browsers load the symbol data once again after this update.
+- Search finds far more everyday smart-home words, in the icon picker and in the symbol browser: German ones such as "Küche", "Haustür", "Kaffeemaschine", "Lichterkette", "Kamin", "Urlaub", "Wärmepumpe", and English ones Apple does not have, such as "roller shutter", "heat pump", "presence", "smoke detector", "leak". "Lichtleiste" no longer finds the power strip.
+
 ## 26.12.4 – 22.12.2026
 
 - Icons that could not be loaded right away now appear by themselves: when Home Assistant restarts or the connection drops, the module asks again for about four minutes. Before, they stayed blank until the page was reloaded.

@@ -1,0 +1,230 @@
+{
+ "_comment": "SF Symbols name part -> everyday smart-home words Apple's own English keywords do not have (handwritten).",
+ "roller.shade": [
+  "roller shutter",
+  "shutter",
+  "window blind",
+  "blind"
+ ],
+ "window.shade": [
+  "roller shutter",
+  "shutter",
+  "window blind",
+  "blind"
+ ],
+ "roman.shade": [
+  "window blind",
+  "blind"
+ ],
+ "blinds": [
+  "window blind",
+  "venetian blind",
+  "shutter"
+ ],
+ "curtains": [
+  "drapes"
+ ],
+ "robotic": [
+  "robot vacuum",
+  "vacuum cleaner",
+  "lawn mower",
+  "robot mower"
+ ],
+ "heater": [
+  "heat pump",
+  "radiator"
+ ],
+ "conditioner": [
+  "heat pump",
+  "ac"
+ ],
+ "sun.max": [
+  "solar panel",
+  "pv"
+ ],
+ "bolt.house": [
+  "solar panel",
+  "home energy"
+ ],
+ "sensor": [
+  "presence",
+  "motion sensor",
+  "motion detector",
+  "occupancy"
+ ],
+ "person.wave.2": [
+  "presence"
+ ],
+ "figure.walk.motion": [
+  "presence",
+  "motion detector"
+ ],
+ "house.slash": [
+  "away",
+  "nobody home"
+ ],
+ "figure.walk.departure": [
+  "away",
+  "nobody home"
+ ],
+ "figure.walk.arrival": [
+  "welcome home",
+  "presence"
+ ],
+ "smoke": [
+  "smoke detector",
+  "smoke alarm"
+ ],
+ "carbon": [
+  "co2 sensor"
+ ],
+ "drop.triangle": [
+  "leak",
+  "water leak"
+ ],
+ "water.waves": [
+  "leak",
+  "flood"
+ ],
+ "arrow.3.trianglepath": [
+  "recycling"
+ ],
+ "trash": [
+  "garbage",
+  "rubbish",
+  "bin"
+ ],
+ "stairs": [
+  "basement",
+  "attic",
+  "hallway"
+ ],
+ "fork": [
+  "dining room"
+ ],
+ "chair": [
+  "dining room"
+ ],
+ "bed": [
+  "bedroom"
+ ],
+ "bathtub": [
+  "bathroom"
+ ],
+ "shower": [
+  "bathroom"
+ ],
+ "refrigerator": [
+  "kitchen",
+  "fridge"
+ ],
+ "oven": [
+  "kitchen"
+ ],
+ "stove": [
+  "kitchen"
+ ],
+ "cooktop": [
+  "kitchen",
+  "induction hob"
+ ],
+ "dishwasher": [
+  "kitchen"
+ ],
+ "washer": [
+  "washing machine",
+  "laundry"
+ ],
+ "dryer": [
+  "tumble dryer",
+  "laundry"
+ ],
+ "cup": [
+  "coffee machine",
+  "coffee maker"
+ ],
+ "mug": [
+  "coffee machine"
+ ],
+ "cube": [
+  "3d printer"
+ ],
+ "allergens": [
+  "pollen"
+ ],
+ "gauge": [
+  "meter",
+  "energy meter"
+ ],
+ "door.left.hand": [
+  "front door",
+  "entrance"
+ ],
+ "door.right.hand": [
+  "front door",
+  "entrance"
+ ],
+ "video.doorbell": [
+  "door bell"
+ ],
+ "dial": [
+  "dimmer"
+ ],
+ "slider": [
+  "dimmer"
+ ],
+ "lightswitch": [
+  "dimmer",
+  "light switch"
+ ],
+ "light.strip": [
+  "led strip",
+  "fairy lights",
+  "string lights"
+ ],
+ "teddybear": [
+  "kids room",
+  "nursery"
+ ],
+ "movieclapper": [
+  "home cinema",
+  "movie night"
+ ],
+ "popcorn": [
+  "movie night"
+ ],
+ "tree": [
+  "christmas tree",
+  "christmas"
+ ],
+ "gift": [
+  "christmas",
+  "birthday"
+ ],
+ "snowflake": [
+  "christmas",
+  "frost"
+ ],
+ "flame": [
+  "candle"
+ ],
+ "ev.charger": [
+  "wallbox",
+  "charging station"
+ ],
+ "fuelpump": [
+  "pump"
+ ],
+ "waveform.path.ecg": [
+  "heartbeat"
+ ],
+ "thermometer": [
+  "temperature sensor"
+ ],
+ "homeview": [
+  "wall tablet",
+  "wall panel",
+  "dashboard",
+  "smart display"
+ ]
+}

@@ -3,7 +3,8 @@
  "house": [
   "Haus",
   "Zuhause",
-  "Wohnung"
+  "Wohnung",
+  "Anwesend"
  ],
  "lamp": [
   "Lampe",
@@ -38,8 +39,7 @@
   "Leuchte"
  ],
  "strip": [
-  "Streifen",
-  "Lichtleiste"
+  "Streifen"
  ],
  "sun": [
   "Sonne",
@@ -68,7 +68,10 @@
   "Schnee"
  ],
  "snowflake": [
-  "Schneeflocke"
+  "Schneeflocke",
+  "Weihnachten",
+  "Winter",
+  "Frost"
  ],
  "bolt": [
   "Blitz",
@@ -111,7 +114,8 @@
  "heater": [
   "Heizung",
   "Heizkörper",
-  "Radiator"
+  "Radiator",
+  "Wärmepumpe"
  ],
  "fan": [
   "Ventilator",
@@ -126,7 +130,8 @@
  ],
  "conditioner": [
   "Klimaanlage",
-  "Klima"
+  "Klima",
+  "Wärmepumpe"
  ],
  "aqi": [
   "Luftqualität",
@@ -142,7 +147,9 @@
  "tree": [
   "Baum",
   "Garten",
-  "Natur"
+  "Natur",
+  "Weihnachtsbaum",
+  "Weihnachten"
  ],
  "door": [
   "Tür"
@@ -182,7 +189,8 @@
   "Schloss",
   "Abgeschlossen",
   "Verriegelt",
-  "Sicherheit"
+  "Sicherheit",
+  "Gesperrt"
  ],
  "key": [
   "Schlüssel"
@@ -252,7 +260,8 @@
  "airplane": [
   "Flugzeug",
   "Flug",
-  "Reise"
+  "Reise",
+  "Urlaub"
  ],
  "train": [
   "Zug"
@@ -260,7 +269,10 @@
  "fuelpump": [
   "Tankstelle",
   "Zapfsäule",
-  "Tanken"
+  "Tanken",
+  "Pumpe",
+  "Tank",
+  "Kraftstoff"
  ],
  "ev": [
   "Elektroauto",
@@ -289,7 +301,8 @@
  ],
  "lightswitch": [
   "Lichtschalter",
-  "Schalter"
+  "Schalter",
+  "Dimmer"
  ],
  "power": [
   "Strom",
@@ -423,12 +436,15 @@
  ],
  "washer": [
   "Waschmaschine",
-  "Wäsche"
+  "Wäsche",
+  "Waschküche",
+  "Hauswirtschaftsraum"
  ],
  "dryer": [
   "Trockner",
   "Wäschetrockner",
-  "Wäsche"
+  "Wäsche",
+  "Waschküche"
  ],
  "dishwasher": [
   "Geschirrspüler",
@@ -436,16 +452,20 @@
  ],
  "refrigerator": [
   "Kühlschrank",
-  "Kühlung"
+  "Kühlung",
+  "Küche"
  ],
  "oven": [
   "Ofen",
   "Backofen",
-  "Herd"
+  "Herd",
+  "Küche"
  ],
  "stove": [
   "Herd",
-  "Kochfeld"
+  "Kochfeld",
+  "Küche",
+  "Kochen"
  ],
  "microwave": [
   "Mikrowelle"
@@ -453,24 +473,39 @@
  "cooktop": [
   "Kochfeld",
   "Herd",
-  "Induktion"
+  "Induktion",
+  "Küche",
+  "Kochen"
  ],
  "frying": [
-  "Bratpfanne"
+  "Bratpfanne",
+  "Küche",
+  "Pfanne",
+  "Kochen"
  ],
  "pan": [
   "Pfanne"
  ],
  "cup": [
-  "Tasse"
+  "Tasse",
+  "Kaffee",
+  "Kaffeemaschine",
+  "Getränk",
+  "Frühstück"
  ],
  "mug": [
   "Becher",
   "Tasse",
-  "Kaffee"
+  "Kaffee",
+  "Kaffeemaschine",
+  "Tee"
  ],
  "fork": [
-  "Gabel"
+  "Gabel",
+  "Küche",
+  "Essen",
+  "Esszimmer",
+  "Besteck"
  ],
  "knife": [
   "Messer"
@@ -486,7 +521,9 @@
   "Korb"
  ],
  "gift": [
-  "Geschenk"
+  "Geschenk",
+  "Weihnachten",
+  "Geburtstag"
  ],
  "bed": [
   "Bett",
@@ -498,14 +535,18 @@
   "Wohnzimmer"
  ],
  "chair": [
-  "Stuhl"
+  "Stuhl",
+  "Esszimmer"
  ],
  "bathtub": [
   "Badewanne",
-  "Bad"
+  "Bad",
+  "Badezimmer"
  ],
  "shower": [
-  "Dusche"
+  "Dusche",
+  "Bad",
+  "Badezimmer"
  ],
  "toilet": [
   "Toilette",
@@ -521,7 +562,9 @@
   "Saugroboter"
  ],
  "robotic": [
-  "Saugroboter"
+  "Saugroboter",
+  "Mähroboter",
+  "Rasenmäher"
  ],
  "trash": [
   "Müll",
@@ -535,7 +578,9 @@
   "Sauber"
  ],
  "wand": [
-  "Zauberstab"
+  "Zauberstab",
+  "Szene",
+  "Automation"
  ],
  "calendar": [
   "Kalender"
@@ -582,15 +627,20 @@
   "Einstellungen"
  ],
  "slider": [
-  "Regler"
+  "Regler",
+  "Dimmer"
  ],
  "wrench": [
   "Schraubenschlüssel",
-  "Werkzeug"
+  "Werkzeug",
+  "Wartung",
+  "Reparatur"
  ],
  "hammer": [
   "Hammer",
-  "Werkzeug"
+  "Werkzeug",
+  "Wartung",
+  "Reparatur"
  ],
  "checkmark": [
   "Haken",
@@ -695,7 +745,8 @@
  "flame": [
   "Flamme",
   "Feuer",
-  "Gas"
+  "Gas",
+  "Kerze"
  ],
  "fire": [
   "Feuer",
@@ -706,7 +757,8 @@
   "Regen"
  ],
  "beach": [
-  "Strand"
+  "Strand",
+  "Urlaub"
  ],
  "sunrise": [
   "Sonnenaufgang"
@@ -722,7 +774,11 @@
  ],
  "spigot": [
   "Wasserhahn",
-  "Wasser"
+  "Wasser",
+  "Küche",
+  "Bad",
+  "Ventil",
+  "Armatur"
  ],
  "person.2": [
   "Personen",
@@ -1158,7 +1214,8 @@
   "Schloss offen",
   "Entriegelt",
   "Aufgeschlossen",
-  "Aufschließen"
+  "Aufschließen",
+  "Entsperrt"
  ],
  "web.camera": [
   "Webcam",
@@ -1320,7 +1377,10 @@
  ],
  "stairs": [
   "Treppe",
-  "Treppenhaus"
+  "Treppenhaus",
+  "Keller",
+  "Dachboden",
+  "Flur"
  ],
  "figure.and.child.holdinghands": [
   "Familie",
@@ -1350,12 +1410,214 @@
   "Familie"
  ],
  "figure.child": [
-  "Baby"
+  "Baby",
+  "Kinderzimmer",
+  "Kind"
  ],
  "bolt.house": [
   "Hausverbrauch",
   "Strom",
   "Energie",
   "Solar"
+ ],
+ "suitcase": [
+  "Koffer",
+  "Urlaub",
+  "Reise"
+ ],
+ "door.left.hand": [
+  "Haustür",
+  "Eingang",
+  "Zimmertür"
+ ],
+ "door.right.hand": [
+  "Haustür",
+  "Eingang",
+  "Zimmertür"
+ ],
+ "entry": [
+  "Haustür",
+  "Türschloss",
+  "Türgriff"
+ ],
+ "pedestrian.gate": [
+  "Gartentor",
+  "Tor",
+  "Zaun",
+  "Pforte"
+ ],
+ "door.garage": [
+  "Tor"
+ ],
+ "light.strip": [
+  "Lichterkette",
+  "Lichtleiste",
+  "LED-Streifen"
+ ],
+ "poweroutlet.strip": [
+  "Steckdosenleiste",
+  "Mehrfachstecker"
+ ],
+ "movieclapper": [
+  "Kino",
+  "Film",
+  "Filmabend"
+ ],
+ "popcorn": [
+  "Kino",
+  "Filmabend"
+ ],
+ "theatermasks": [
+  "Theater",
+  "Kino",
+  "Szene"
+ ],
+ "theatermask": [
+  "Theater",
+  "Kino"
+ ],
+ "dial": [
+  "Dimmer",
+  "Drehregler"
+ ],
+ "party": [
+  "Party",
+  "Feier",
+  "Geburtstag"
+ ],
+ "balloon": [
+  "Ballon",
+  "Luftballon",
+  "Party",
+  "Geburtstag"
+ ],
+ "fireworks": [
+  "Feuerwerk",
+  "Silvester"
+ ],
+ "fireplace": [
+  "Kamin",
+  "Ofen",
+  "Kaminofen"
+ ],
+ "screwdriver": [
+  "Schraubendreher",
+  "Werkzeug",
+  "Wartung"
+ ],
+ "scalemass": [
+  "Waage",
+  "Gewicht"
+ ],
+ "teddybear": [
+  "Kinderzimmer",
+  "Teddy",
+  "Spielzeug",
+  "Kind"
+ ],
+ "stroller": [
+  "Kinderwagen",
+  "Baby",
+  "Kind"
+ ],
+ "oilcan": [
+  "Öl"
+ ],
+ "heat.waves": [
+  "Sauna"
+ ],
+ "arrow.3.trianglepath": [
+  "Recycling",
+  "Wertstoffe",
+  "Gelber Sack"
+ ],
+ "figure.walk.departure": [
+  "Abwesend",
+  "Verlassen",
+  "Unterwegs"
+ ],
+ "figure.walk.arrival": [
+  "Ankunft",
+  "Anwesend"
+ ],
+ "person.slash": [
+  "Abwesend"
+ ],
+ "house.slash": [
+  "Abwesend"
+ ],
+ "figure.wave": [
+  "Anwesend",
+  "Winken"
+ ],
+ "hanger": [
+  "Kleiderbügel",
+  "Garderobe",
+  "Kleiderschrank"
+ ],
+ "tshirt": [
+  "Kleidung",
+  "Wäsche",
+  "T-Shirt"
+ ],
+ "allergens": [
+  "Pollen",
+  "Allergie"
+ ],
+ "microbe": [
+  "Bakterien",
+  "Virus",
+  "Keime"
+ ],
+ "pill": [
+  "Tablette",
+  "Medikament",
+  "Medizin"
+ ],
+ "cross.case": [
+  "Hausapotheke",
+  "Medikament",
+  "Erste Hilfe"
+ ],
+ "pool": [
+  "Schwimmbad"
+ ],
+ "cube": [
+  "Würfel"
+ ],
+ "homeview": [
+  "Wandtablet",
+  "Wanddisplay",
+  "Dashboard",
+  "Zentrale"
+ ],
+ "windsock": [
+  "Windsack",
+  "Wind"
+ ],
+ "barbell": [
+  "Langhantel",
+  "Fitness",
+  "Fitnessraum"
+ ],
+ "kettlebell": [
+  "Fitness",
+  "Fitnessraum"
+ ],
+ "dumbbell": [
+  "Hantel",
+  "Fitness",
+  "Fitnessraum"
+ ],
+ "squat": [
+  "Fitnessraum"
+ ],
+ "signal": [
+  "Signal",
+  "Empfang"
+ ],
+ "ticket": [
+  "Ticket",
+  "Eintrittskarte"
  ]
 }

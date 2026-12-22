@@ -13,7 +13,8 @@
 - Prod-HA nur auf ausdrücklichen Wunsch; Updates laufen über den Marketplace (HACS),
   nie selbst nach Prod kopieren, kein Neustart ohne Rückfrage.
 - Versionen über `tools/next-version` (globale Regeln): jede Änderung = neue Version in `manifest.json` + CHANGELOG.
-- Deutsche Suchbegriffe (`tools/keywords_de.json`, handgeschrieben, die App hat keine deutschen) greifen nur über
+- Deutsche Suchbegriffe (`tools/keywords_de.json`, handgeschrieben, die App hat keine deutschen) und englische Alltagswörter,
+  die Apple nicht hat (`tools/keywords_en.json`), greifen nur über
   Namensteile/-anfänge, nicht über Apples englische Keywords (zu ungenau). HAs Picker macht aus Leerzeichen „-“ →
   Suchbegriffe mit „-“ speichern.
 - Kompatibilität: alle `ios:`-Namen aus `tests/data/` müssen auflösen (Prod-Entitäten, Dashboards

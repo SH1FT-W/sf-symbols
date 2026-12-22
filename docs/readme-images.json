@@ -47,7 +47,7 @@
     "lead": "Apple's symbols. <em>Everywhere in Home Assistant.</em>",
     "pills": [
       [
-        "9,524 symbols"
+        "9,723 symbols"
       ],
       [
         "Monochrome, hierarchical, multicolor",
@@ -60,7 +60,7 @@
     "logo": "docs/logo.png",
     "line": "Apple's SF Symbols as icons in Home Assistant.",
     "lanes": [
-      "9,524 symbols",
+      "9,723 symbols",
       "Hierarchical and multicolor",
       "sf: and ios: prefixes"
     ]
