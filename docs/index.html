@@ -12,13 +12,15 @@
 <meta property="og:title" content="SF Symbols for Home Assistant">
 <meta property="og:description" content="Apple's SF Symbols as icons everywhere in Home Assistant, with variants and a symbol browser.">
 <meta property="og:image" content="https://sh1ft-w.github.io/sf-symbols/images/readme-title-social.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-128.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
 :root {
-  --accent: #4F6BFF; --accent-ink: #3A50D9; --on-accent: #ffffff;
+  --accent: #4F6BFF; --accent-ink: #3A50D9; --on-accent: #ffffff; --fill: #4764FF;
   --sea: #4F6BFF; --sea-tint: rgba(79,107,255,0.10); --aqua: #8C9CFF;
   --font: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --display: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -33,7 +35,7 @@
   --radius: 20px; --radius-lg: 28px; --max: 1200px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --accent: #4F6BFF; --accent-ink: #9AA8FF; --on-accent: #ffffff;
+  --accent: #4F6BFF; --accent-ink: #9AA8FF; --on-accent: #ffffff; --fill: #4764FF;
   --sea: #4F6BFF; --sea-tint: rgba(79,107,255,0.16);
   --bg: #08091A; --bg-2: #0F1124; --card: #161932; --card-2: #1D213E;
   --ink: #EEF0FA; --ink-2: rgba(214,218,240,0.84); --ink-3: rgba(214,218,240,0.54);
@@ -42,7 +44,7 @@
   --shadow: 0 14px 34px -16px rgba(0,0,0,0.6); --shadow-lg: 0 48px 100px -36px rgba(0,0,0,0.85);
 } }
 :root[data-theme="dark"] {
-  --accent: #4F6BFF; --accent-ink: #9AA8FF; --on-accent: #ffffff;
+  --accent: #4F6BFF; --accent-ink: #9AA8FF; --on-accent: #ffffff; --fill: #4764FF;
   --sea: #4F6BFF; --sea-tint: rgba(79,107,255,0.16);
   --bg: #08091A; --bg-2: #0F1124; --card: #161932; --card-2: #1D213E;
   --ink: #EEF0FA; --ink-2: rgba(214,218,240,0.84); --ink-3: rgba(214,218,240,0.54);
@@ -67,7 +69,7 @@ code, .k { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 /* Knöpfe */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 12px;
-  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--sea); color: var(--on-accent); border: 0; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; background: var(--fill); color: var(--on-accent); border: 0; cursor: pointer;
   transition: transform .2s ease, filter .2s ease;
 }
 .btn:hover { text-decoration: none; filter: brightness(1.1); transform: translateY(-1px); }
@@ -123,7 +125,7 @@ section.tint { background: var(--bg-2); }
 .prof-head b { font-family: var(--display); font-size: 18px; }
 .days { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .days > span { font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--chip); color: var(--ink-2); }
-.days > span.on { background: var(--sea); color: var(--on-accent); }
+.days > span.on { background: var(--fill); color: var(--on-accent); }
 .curve { display: block; width: 100%; height: auto; margin-top: 22px; }
 .curve .grid { stroke: var(--line); stroke-width: 1; }
 .curve .ax { fill: var(--ink-3); font: 500 11px var(--mono); }
@@ -244,13 +246,20 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--ink-3); }
 @media (max-width: 760px) { .nav-links { display: none; } .nav > .iconbtn { margin-left: auto; } .nav > .btn { margin-left: 0; } }
 /* The longest lane text has to fit a small phone */
 @media (max-width: 420px) { .s-track b { font-size: 17px; } }
+/* On phones every row is a block, each value labelled with its prefix (the head row is hidden there) */
+@media (max-width: 640px) {
+  .tbl td { border: 0; padding: 2px 0; }
+  .tbl td:first-child { width: auto; }
+  .tbl td:nth-child(2)::before { content: "sf: "; } .tbl td:nth-child(3)::before { content: "ios: "; }
+  .tbl td:nth-child(n+2)::before { font: 600 13px var(--mono); color: var(--accent-ink); }
+}
 </style>
 </head>
 <body>
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">SF Symbols</a>
+    <a class="brand" href="#top"><img src="logo-128.png" alt="" width="28" height="28">SF Symbols</a>
     <div class="nav-links">
       <a href="#features">Features</a>
       <a href="#browser">Symbol browser</a>
@@ -269,7 +278,7 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--ink-3); }
 <section class="hero" id="top">
   <div class="wrap">
     <div>
-      <img class="mark" src="logo.png" alt="" width="64" height="64">
+      <img class="mark" src="logo-128.png" alt="" width="64" height="64">
       <h1>Every SF Symbol. In Home Assistant.</h1>
       <p class="lead reveal d2">Apple&rsquo;s SF Symbols as icons for entities, dashboards and cards: <code>sf:</code> with Apple&rsquo;s names, <code>ios:</code> compatible with <strong>Cupertino Icons</strong>. Hierarchical and multicolor variants, search in English and German, and a symbol browser in the sidebar.</p>
       <div class="cta reveal d3">
@@ -305,7 +314,7 @@ icon: ios:cloud-sun-fill
 icon: ios:house#hierarchical</pre></div>
     </div>
     <table class="tbl reveal">
-      <thead><tr><th></th><th><code>sf:</code></th><th><code>ios:</code></th></tr></thead>
+      <thead><tr><th>Feature</th><th><code>sf:</code></th><th><code>ios:</code></th></tr></thead>
       <tbody>
         <tr><td>Names</td><td>Apple&rsquo;s, e.g. <code>sf:lamp.floor</code></td><td>Cupertino&rsquo;s, e.g. <code>ios:lamp-floor</code></td></tr>
         <tr><td>Symbols</td><td>all 9,723; renamed Apple symbols resolve through Apple&rsquo;s alias tables</td><td>every Cupertino Icons 5.0.1 name (6,945)</td></tr>
@@ -328,7 +337,7 @@ icon: ios:house#hierarchical</pre></div>
 <section id="browser">
   <div class="wrap">
     <div class="head center reveal">
-      <p class="eyebrow">New in 26.11</p>
+      <p class="eyebrow">The symbol browser</p>
       <h2>Find it.<br><em>Click it. Paste it.</em></h2>
       <p class="lead">A page in the sidebar for administrators. Search every symbol in English and German, switch between <code>sf:</code> and <code>ios:</code> and the three variants, click a symbol to copy its name, e.g. <code>sf:cloud.sun.fill#multicolor</code>. Follows the light and dark theme, works on phones, and keeps the search in the address, so <code>/sf-symbols?q=lamp</code> is a link you can share. Speaks English, German, French, Dutch, Spanish, Italian and simplified Chinese.</p>
     </div>
@@ -341,6 +350,7 @@ icon: ios:house#hierarchical</pre></div>
       <figure class="reveal d1"><img src="images/browser-phone-dark.webp" width="590" height="989" alt="The symbol browser on an iPhone in dark mode."></figure>
     </div>
     <p class="cap reveal">Renders only the visible rows, so it stays quick with thousands of symbols. Turn it off in the integration options if you do not need it; icons keep working.</p>
+    <p class="cap reveal"><b>New in 26.12:</b> SF Symbols 27.3 with 199 new symbols, and a search that knows more everyday words such as &ldquo;heat pump&rdquo;, &ldquo;smoke detector&rdquo;, &ldquo;Haustür&rdquo; or &ldquo;Lichterkette&rdquo;. Whole words come first. Every change is in the <a href="https://github.com/SH1FT-W/sf-symbols/blob/main/CHANGELOG.md">changelog</a>.</p>
   </div>
 </section>
 
@@ -355,7 +365,7 @@ icon: ios:house#hierarchical</pre></div>
         <h3>With the Marketplace</h3>
         <p class="muted">Search, download, add.</p>
         <ol class="steps">
-          <li><b>Search for SF Symbols</b> under Settings, Marketplace, download it and restart Home Assistant.</li>
+          <li><b>Search for SF Symbols</b> under Settings, Marketplace, download it and restart Home Assistant. Needs Home Assistant 2026.9 or newer.</li>
           <li><b>Add the integration.</b> Settings, Devices &amp; services, Add integration, SF Symbols, confirm. Then reload the browser tab.</li>
         </ol>
         <p class="note">If icons stay empty, reload a second time: the browser may still have the old page cached.</p>
@@ -411,7 +421,7 @@ icon: ios:house#hierarchical</pre></div>
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">SF Symbols</span>
+    <span class="brand"><img src="logo-128.png" alt="" width="28" height="28">SF Symbols</span>
     <nav>
       <a href="https://github.com/SH1FT-W/sf-symbols#readme">README</a>
       <a href="https://github.com/SH1FT-W/sf-symbols/blob/main/CHANGELOG.md">Changelog</a>
@@ -445,7 +455,7 @@ icon: ios:house#hierarchical</pre></div>
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/sf-symbols/main/custom_components/sf_symbols/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/sf-symbols/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })
